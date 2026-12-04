@@ -135,14 +135,33 @@ const pageTitle = title === site.title ? title : `${title} · ${site.title}`;
     </script>
 
     <script is:inline>
-      document.querySelector("#theme-btn")?.addEventListener("click", () => {
-        const next =
-          document.firstElementChild?.getAttribute("data-theme") === "dark"
-            ? "light"
-            : "dark";
-        document.firstElementChild?.setAttribute("data-theme", next);
-        localStorage.setItem("theme", next);
-      });
+      (() => {
+        const button = document.querySelector("#theme-btn");
+        const root = document.firstElementChild;
+        if (!button || !root) return;
+
+        // 按钮名说"点下去会变成什么"，所以按当前主题给出目标主题的文案。
+        // 初始渲染时服务端不知道主题，Header.astro 里写的是深色默认值，
+        // 这里在 data-theme 写入后（可能是 head 脚本写的，也可能来自系统偏好）
+        // 立刻对齐，屏幕阅读器拿到的就是真实状态。
+        const syncLabel = () => {
+          button.setAttribute(
+            "aria-label",
+            root.getAttribute("data-theme") === "dark"
+              ? "切换为浅色主题"
+              : "切换为深色主题"
+          );
+        };
+
+        syncLabel();
+        button.addEventListener("click", () => {
+          const next =
+            root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          root.setAttribute("data-theme", next);
+          localStorage.setItem("theme", next);
+          syncLabel();
+        });
+      })();
     </script>
   </body>
 </html>

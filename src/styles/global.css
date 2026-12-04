@@ -45,9 +45,23 @@
     scrollbar-width: auto;
     scrollbar-color: var(--color-muted) transparent;
   }
+  /* 焦点指示：链接、按钮与文本控件共用同一套虚线描边。
+     上一版只覆盖了 a 和 button，输入框于是成了唯一例外，
+     键盘用户 Tab 到评论框时只能看到一个几乎看不出的边框变色。 */
   a,
-  button {
+  button,
+  input,
+  textarea,
+  select {
     @apply outline-accent outline-offset-1 focus-visible:no-underline focus-visible:outline-2 focus-visible:outline-dashed;
+  }
+
+  /* placeholder 是这些表单控件唯一的引导文字（也是唯一的"标签"），
+     浏览器默认给它叠了 0.54 透明度，落在浅色底上只有 2.1–2.7:1。
+     统一提到 muted-foreground 并把透明度还原，实测 5.43:1。 */
+  ::placeholder {
+    color: var(--muted-foreground);
+    opacity: 1;
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
@@ -65,6 +79,30 @@
 
 @utility active-nav {
   @apply text-accent font-semibold;
+}
+
+/* 圆角输入框的外壳与内胆。
+
+   焦点指示必须画在外壳上：outline 会跟随 border-radius，虚线框才能和圆角一致；
+   画在内胆上就成了直角虚线套圆角实线。聚焦时外壳把实线边框让给虚线框，
+   保持只有一条线在说话。 */
+@utility field-frame {
+  @apply border-border transition-colors;
+  /* 用显式选择器而不是 @apply 带 focus-within: 前缀：后者与 border-border 的
+     落库顺序不稳定，实测边框没有变透明。 */
+  &:focus-within {
+    border-color: transparent;
+    outline: 2px dashed var(--accent);
+    outline-offset: 1px;
+  }
+}
+
+@utility field-input {
+  @apply w-full bg-transparent;
+  /* 内胆不画焦点框，交给外壳；否则两层线条形状对不上 */
+  &:focus-visible {
+    outline: none;
+  }
 }
 
 /* 短文「阅读态 ↔ 编辑态」的过渡。

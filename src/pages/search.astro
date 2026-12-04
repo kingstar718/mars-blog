@@ -25,12 +25,17 @@ const index = [
 
 <Site title="搜索">
   <form method="GET" class="mb-8">
+    <label for="search-input" class="sr-only">搜索文章和随记</label>
+    {
+      /* 不用 autofocus：有了最近条目当着陆页，第一眼应该是内容而不是一个
+        被虚线框住的输入框；手机上新开页面就弹键盘也会遮住这些条目。 */
+    }
     <input
+      id="search-input"
       type="search"
       name="q"
       placeholder="搜索文章和随记"
-      autofocus
-      class="border-border focus:border-accent w-full border-b bg-transparent py-2 outline-none"
+      class="border-border w-full border-b bg-transparent py-2 focus-visible:border-transparent"
     />
   </form>
 
@@ -81,6 +86,14 @@ const index = [
     }`;
   };
 
+  /** 摘要是给人读的：代码围栏、标题井号和行内反引号不该原样漏出来 */
+  const plain = (body: string) =>
+    body
+      .replace(/```[\s\S]*?```/g, " ")
+      .replace(/`/g, "")
+      .replace(/^\s{0,3}#{1,6}\s+/gm, "")
+      .replace(/^\s*[-*+]\s+/gm, "");
+
   const titleHtml = (item: { href: string; title: string }) => {
     if (item.href.startsWith("/posts")) {
       const { base, tags } = splitTitle(item.title);
@@ -105,12 +118,43 @@ const index = [
           `${item.title} ${item.body}`.toLowerCase().includes(q)
         )
       : [];
+
+    // 空查询不渲染空白：索引本来就在这个页面里，拿最近 5 条当降地入口不增加
+    // 任何请求和体积。有查询时行为不变（0 结果也仍然只给那一句）。
+    if (!q) {
+      const recent = [...index]
+        .sort((a, b) => b.pubDatetime.localeCompare(a.pubDatetime))
+        .slice(0, 5);
+      count.hidden = false;
+      count.textContent = index.length
+        ? `共 ${index.length} 篇可搜索，最近更新：`
+        : "还没有可搜索的内容。";
+      list.innerHTML = recent
+        .map(item => {
+          const body = excerpt(plain(item.body).replace(/\s+/g, " "), q);
+          return `
+              <li>
+                <div class="text-faint flex items-center">
+                  <time class="text-sm" datetime="${formatMachine(
+                    item.pubDatetime
+                  )}">${formatDisplay(item.pubDatetime)}</time>
+                </div>
+                ${titleHtml(item)}
+                <p class="text-muted-foreground mt-1 text-sm leading-relaxed">${escapeHtml(
+                  body
+                )}</p>
+              </li>`;
+        })
+        .join("");
+      return;
+    }
+
     count.hidden = !q;
     count.textContent = q ? `「${query.trim()}」找到 ${results.length} 条` : "";
     list.innerHTML = results.length
       ? results
           .map(item => {
-            const body = excerpt(item.body.replace(/\s+/g, " "), q);
+            const body = excerpt(plain(item.body).replace(/\s+/g, " "), q);
             return `
               <li>
                 <div class="text-faint flex items-center">
@@ -131,8 +175,8 @@ const index = [
   };
 
   input.addEventListener("input", () => render(input.value));
-  if (new URLSearchParams(location.search).get("q")) {
-    input.value = new URLSearchParams(location.search).get("q") ?? "";
-    render(input.value);
-  }
+  const initialQuery = new URLSearchParams(location.search).get("q") ?? "";
+  input.value = initialQuery;
+  // 空查询也要跑一次：否则从图标进来时页面只有一条输入框和一片空白
+  render(initialQuery);
 </script>

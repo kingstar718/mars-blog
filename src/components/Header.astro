@@ -97,12 +97,18 @@ const navLinkClass = "hover:text-accent block px-2 py-2 font-medium sm:py-1";
         <span class="sr-only">搜索</span>
       </a>
 
+      {
+        /* 名称随主题更新（见 Site.astro 的主题脚本）：服务端不知道当前主题，
+          这里先按"要切到深色"给默认值，脚本在写入 data-theme 后立即纠正。
+          不用 aria-live —— 切换的结果已经通过名称本身表达，
+          再挂一个 live region 只会与全站其他播报抢注意力。 */
+      }
       <button
         id="theme-btn"
+        type="button"
         class="hover:[&>svg]:stroke-accent relative size-9 sm:size-8"
         title="切换主题"
-        aria-label="auto"
-        aria-live="polite"
+        aria-label="切换为深色主题"
       >
         <IconMoon
           class="absolute top-[50%] left-[50%] translate-[-50%] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90"

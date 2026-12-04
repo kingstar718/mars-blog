@@ -15,17 +15,16 @@ const { slug } = Astro.props;
 
   {/* 与 v2 一致：表单吃满正文栏宽度，不单独收窄 */}
   <form id="comment-form">
-    <div
-      class="border-border focus-within:border-accent/60 -mx-2 rounded-md border px-2 py-1 transition-colors"
-    >
+    <label for="comment-body" class="sr-only">评论内容</label>
+    <div class="field-frame -mx-2 rounded-md border px-2 py-1">
       <textarea
+        id="comment-body"
         name="body"
         required
         rows="2"
         maxlength="2000"
         placeholder="说点什么"
-        class="reading-note w-full resize-y bg-transparent py-1 outline-none"
-      ></textarea>
+        class="field-input reading-note resize-y py-1"></textarea>
     </div>
 
     {/* 蜜罐：真人看不见，脚本会填 */}
@@ -41,12 +40,18 @@ const { slug } = Astro.props;
     <div
       class="text-muted-foreground mt-3 flex flex-wrap items-center gap-4 text-sm"
     >
+      {
+        /* 称呼框必须有常态可见的下边框：原来全透明的边框让它在截图里
+          和旁边的"提交"读起来是同一行静态文字，读者不知道名字该写在哪。 */
+      }
+      <label for="comment-author" class="sr-only">称呼</label>
       <input
+        id="comment-author"
         name="author"
         required
         maxlength="24"
         placeholder="称呼"
-        class="focus:border-accent/60 w-24 border-b border-transparent bg-transparent outline-none"
+        class="border-border w-32 border-b bg-transparent py-1 focus-visible:border-transparent"
       />
       <button type="submit" class="text-accent font-medium">提交</button>
       <span id="comment-hint" class="text-faint text-xs"></span>
