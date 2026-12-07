@@ -61,25 +61,30 @@
 }
 
 /* 页面主色板：中性纸 + 单一靛蓝。
-   中性纸白与墨黑构成底与字，唯一的套色是印刷靛蓝，只用于链接、当前项与
+   中性纸与墨构成底与字，唯一的套色是印刷靛蓝，只用于链接、当前项与
    焦点。没有纹理、没有渐变、没有彩色色块。
-   对比度：正文 15.7:1、套色 8.3:1、最弱的 faint 4.9:1（浅色）；
-   深色对应 14.5 / 7.6 / 5.4。改色时必须重新核算这四档。 */
+   纸墨对比刻意不到 16:1 而收在 10:1 上下：黑体字面率高（字面约占字身框
+   85%，宋体约 75%），纯黑 × 高亮纸会让每个段落变成致密"斑块"；
+   墨放松两档（#1c1c1a → #3a3833）后整页灰度才均匀。
+   对比度：正文 10.3:1、套色 8.0:1、次级 6.0:1、最弱的 faint 4.9:1（浅色）；
+   深色对应 14.5 / 7.6 / 7.1 / 5.4。改色时必须重新核算这四档。
+   色块底（行内码、代码块、随记底）统一 #e7e6e1：一种"沉下去的纸"，
+   不再有偏黄的 #ece8dc 在中性纸面上当斑块。 */
 /* Light theme values */
 :root,
 [data-theme="light"] {
-  --background: #f6f6f4;
-  --note-background: #ecece8;
-  --foreground: #1c1c1a;
+  --background: #f1f0ec;
+  --note-background: #e7e6e1;
+  --foreground: #3a3833;
   --accent: #2f4a6b;
-  --accent-foreground: #f6f6f4;
-  --muted: #ece8dc;
+  --accent-foreground: #f1f0ec;
+  --muted: #e7e6e1;
   --muted-foreground: #5f5a50;
   /* 比 muted-foreground 再弱一档。列表里日期属于索引信息，
      要排在标题、简介之后，三级递减才不糊成一片。 */
-  --faint: #6f6a60;
-  --border: #e2e2dd;
-  --code-background: #ecece8;
+  --faint: #6b665c;
+  --border: #e0dfda;
+  --code-background: #e7e6e1;
   /* 危险操作（标为垃圾、退出登录失败提示）。以前直接用 Tailwind 的
      red-600，在深色底上只有 3.4:1；这里给两套都过 4.5:1 的色值。 */
   --danger: #8c3b32;
