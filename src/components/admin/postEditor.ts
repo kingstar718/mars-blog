@@ -47,7 +47,7 @@ export const mountPostEditor = (slug: string) => {
     const { createEditor } = await loadEditor();
     const parsed = parseMarkdown(raw);
 
-    const error = h("span", { class: "text-xs text-red-600" });
+    const error = h("span", { class: "text-danger text-xs" });
     error.hidden = true;
     const fail = (message: string) => {
       error.textContent = message;

@@ -24,10 +24,10 @@ const next = safeNext(Astro.url.searchParams.get("next"));
 
     <div class="text-muted-foreground mt-3 flex items-center gap-4 text-sm">
       <button type="submit" class="text-accent font-medium">进去</button>
-      <button type="button" id="logout" hidden class="hover:text-red-600">
+      <button type="button" id="logout" hidden class="hover:text-danger">
         退出登录
       </button>
-      <span id="login-msg" class="text-xs text-red-600"></span>
+      <span id="login-msg" class="text-danger text-xs"></span>
     </div>
   </form>
 </Site>

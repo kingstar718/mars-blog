@@ -54,7 +54,11 @@ const grouped = groupByYear(posts);
   {
     grouped.map(([year, yearPosts]) => (
       <section class="mb-8 last:mb-0">
-        <h2 class="text-faint mb-1 text-sm tabular-nums">{year}</h2>
+        {/* 年份吸顶：长列表滚过几屏后年份会离开视野，读者得自己去猜
+            这篇文章是哪一年的。吸顶把分组标题变成唯一的定位糖。 */}
+        <h2 class="text-faint bg-background sticky top-0 z-10 mb-1 py-1 text-sm tabular-nums">
+          {year}
+        </h2>
         {yearPosts.map(post => (
           <div class="flex items-baseline gap-4 py-1.5">
             <time

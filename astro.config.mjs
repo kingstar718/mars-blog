@@ -4,6 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import rehypeMedia from "./scripts/rehype-media.mjs";
 import rehypeTypography from "./scripts/rehype-typography.mjs";
 import remarkNoteBreaks from "./scripts/remark-note-breaks.mjs";
+import { inkDark, inkLight } from "./scripts/shiki-ink-theme.mjs";
 
 // 静态化（v3）：构建期生成纯 HTML，部署到 Cloudflare Pages。
 // 动态能力（编辑、评论、浏览数、图片代理）全部走 Pages Functions
@@ -20,9 +21,12 @@ export default defineConfig({
     // 双主题语法高亮：Astro 输出 --shiki-light/--shiki-dark 变量，
     // typography.css 的 .astro-code 再按 data-theme 选边；背景统一走 --code-background。
     shikiConfig: {
+      // 「墨」主题：自建，不跟现成主题。现成浅色主题都按纯白底设计，
+      // 落到本站的暖纸灰代码底色上普遍跌破 4.5:1。实测数据与改色约束见
+      // scripts/shiki-ink-theme.mjs 的说明。
       themes: {
-        light: "github-light",
-        dark: "github-dark",
+        light: inkLight,
+        dark: inkDark,
       },
       // 颜色全部走 --shiki-* 变量，由 CSS 按 data-theme 选边，
       // 避免 Astro 把 light 色值内联写死、dark 下盖不回去。

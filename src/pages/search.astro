@@ -170,7 +170,9 @@ const index = [
           })
           .join("")
       : q
-        ? `<li class="text-muted-foreground text-sm">没有找到「${query}」。</li>`
+        ? `<li class="text-muted-foreground text-sm">没有找到「${escapeHtml(
+            query
+          )}」。试试更短的关键词，或者直接去<a href="/posts" class="hover:text-accent decoration-faint underline decoration-dashed underline-offset-4">文章列表</a>翻。</li>`
         : "";
   };
 

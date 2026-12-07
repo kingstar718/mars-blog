@@ -36,6 +36,11 @@ const show = toc.length >= 2 || isSidebar;
         data-toc-empty={toc.length >= 2 ? undefined : ""}
         class="font-app text-muted-foreground fixed top-32 right-4 z-20 hidden w-fit max-w-64 rounded-md p-2 font-medium transition-colors xl:block"
       >
+        {/* 收起态只剩长短横线时，读者认不出这是目录。竖排的「目录」两个字
+            是收起态唯一的身份说明；展开后标题自己会说话，它就退让。 */}
+        <span class="toc-collapsed-label" aria-hidden="true">
+          目录
+        </span>
         <button
           type="button"
           id="toc-pin"
@@ -171,6 +176,31 @@ const show = toc.length >= 2 || isSidebar;
     transition: opacity 0.35s ease;
   }
 
+  /* 收起态的「目录」竖排小字：高度收起而不是 display:none，
+     否则它在展开的瞬间消失，下面的横线会横向跳一下。
+     颜色不叠加透明度：用 opacity 淡一档会把 #595955 冲成 #7c7b77，
+     与纸灰底只剩 3.3:1。淡要淡在色值上，不在透明度上。 */
+  #toc-sidebar .toc-collapsed-label {
+    display: block;
+    writing-mode: vertical-rl;
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.25em;
+    max-height: 4rem;
+    color: var(--faint);
+    transition:
+      max-height 0.35s ease,
+      opacity 0.3s ease;
+  }
+
+  #toc-sidebar:hover .toc-collapsed-label,
+  #toc-sidebar:focus-within .toc-collapsed-label,
+  #toc-sidebar[data-pinned="true"] .toc-collapsed-label {
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+  }
   /* 展开态透出页面纸纹；悬停、键盘聚焦和图钉固定共用同一行为。 */
   #toc-sidebar:hover .toc-label,
   #toc-sidebar:focus-within .toc-label,
@@ -201,6 +231,7 @@ const show = toc.length >= 2 || isSidebar;
   @media (prefers-reduced-motion: reduce) {
     #toc-sidebar .toc-label,
     #toc-sidebar .toc-pin,
+    #toc-sidebar .toc-collapsed-label,
     #toc-sidebar .toc-dash {
       transition: none;
     }

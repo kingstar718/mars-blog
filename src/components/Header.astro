@@ -81,10 +81,14 @@ const navLinkClass = "hover:text-accent block px-2 py-2 font-medium sm:py-1";
       </nav>
     </div>
 
-    <div class="flex items-center gap-1">
+    {
+      /* 手机上的图标按 40px 做，和导航链接的点击高度对齐；原来 36px 加上
+        4px 间距，单手操作时容易误触主题按钮。 */
+    }
+    <div class="flex items-center gap-2 sm:gap-1">
       <a
         href="/search"
-        class="hover:text-accent relative inline-flex size-9 items-center sm:size-8"
+        class="hover:text-accent relative inline-flex size-10 items-center sm:size-8"
         title="搜索"
         aria-label="搜索"
       >
@@ -106,7 +110,7 @@ const navLinkClass = "hover:text-accent block px-2 py-2 font-medium sm:py-1";
       <button
         id="theme-btn"
         type="button"
-        class="hover:[&>svg]:stroke-accent relative size-9 sm:size-8"
+        class="hover:[&>svg]:stroke-accent relative size-10 sm:size-8"
         title="切换主题"
         aria-label="切换为深色主题"
       >

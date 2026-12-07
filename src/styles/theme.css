@@ -9,6 +9,7 @@
   --color-faint: var(--faint);
   --color-border: var(--border);
   --color-code-background: var(--code-background);
+  --color-danger: var(--danger);
   --color-note-background: var(--note-background);
   /* Noto Serif SC 经公共布局中的 Web Fonts Mirror 加载；
      下载期间及失败时回退本机宋体，代码保留独立等宽栈。 */
@@ -71,6 +72,9 @@
   --faint: #65655f;
   --border: #c7c7c0;
   --code-background: #dadad4;
+  /* 危险操作（标为垃圾、退出登录失败提示）。以前直接用 Tailwind 的
+     red-600，在深色底上只有 3.4:1；这里给两套都过 4.5:1 的色值。 */
+  --danger: #8c3b32;
 }
 
 /* Dark theme values */
@@ -86,4 +90,5 @@
   --faint: #85857f;
   --border: #3d3d38;
   --code-background: #252523;
+  --danger: #d99b95;
 }

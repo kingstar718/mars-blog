@@ -75,27 +75,45 @@ const { slug } = Astro.props;
       c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!
     );
 
+  /** 列表的空态/加载态/失败态都占一行灰字：慢网下不让人分不清
+      「没人评论」和「还没加载」；失败也不该静静停在空列上。 */
+  const setStatus = (text: string) => {
+    list.innerHTML = `<li class="text-faint text-sm">${text}</li>`;
+  };
+
   const load = async () => {
-    // 登录时带上 ?all=1：返回含待审的完整列表，供站长就地审核
-    const admin = await checkSession();
-    const response = await fetch(
-      `/api/comments?slug=${encodeURIComponent(slug)}${admin ? "&all=1" : ""}`
-    );
-    const data = (await response.json().catch(() => null)) as {
-      comments?: {
-        id: number;
-        author: string;
-        body: string;
-        created_at: string;
-        status: "pending" | "approved" | "spam";
-      }[];
-    } | null;
-    list.innerHTML = (data?.comments ?? [])
-      .map(comment => {
-        const pending = comment.status === "pending" ? "<span>待审</span>" : "";
-        const buttons =
-          admin && comment.status !== "spam"
-            ? `<span class="ms-auto flex gap-3 text-xs opacity-0 transition-opacity group-hover/comment:opacity-100 focus-within:opacity-100 max-md:opacity-70">
+    setStatus("加载评论…");
+    try {
+      // 登录时带上 ?all=1：返回含待审的完整列表，供站长就地审核
+      const admin = await checkSession();
+      const response = await fetch(
+        `/api/comments?slug=${encodeURIComponent(slug)}${admin ? "&all=1" : ""}`
+      );
+      const data = (await response.json().catch(() => null)) as {
+        comments?: {
+          id: number;
+          author: string;
+          body: string;
+          created_at: string;
+          status: "pending" | "approved" | "spam";
+        }[];
+      } | null;
+      const comments = response.ok ? (data?.comments ?? []) : null;
+      if (!comments) {
+        setStatus("评论加载失败，刷新试试。");
+        return;
+      }
+      if (!comments.length) {
+        setStatus("还没有评论，来说第一句。");
+        return;
+      }
+      list.innerHTML = comments
+        .map(comment => {
+          const pending =
+            comment.status === "pending" ? "<span>待审</span>" : "";
+          const buttons =
+            admin && comment.status !== "spam"
+              ? `<span class="ms-auto flex gap-3 text-xs opacity-0 transition-opacity group-hover/comment:opacity-100 focus-within:opacity-100 max-md:opacity-70">
                 ${
                   comment.status === "pending"
                     ? `<button type="button" class="hover:text-accent" data-comment="${comment.id}" data-status="approved">通过</button>`
@@ -103,15 +121,15 @@ const { slug } = Astro.props;
                 }
                 <button
                   type="button"
-                  class="hover:text-red-600"
+                  class="hover:text-danger"
                   data-comment="${comment.id}"
                   data-status="spam"
                 >
                   垃圾
                 </button>
               </span>`
-            : "";
-        return `
+              : "";
+          return `
           <li class="group/comment ${comment.status === "pending" ? "opacity-70" : ""}">
             <div class="text-faint flex items-baseline gap-3 text-sm">
               <span class="text-muted-foreground">${escape(comment.author)}</span>
@@ -122,8 +140,11 @@ const { slug } = Astro.props;
               comment.body
             )}</p>
           </li>`;
-      })
-      .join("");
+        })
+        .join("");
+    } catch {
+      setStatus("评论加载失败，刷新试试。");
+    }
   };
 
   // 审核：点一下就落库，成功后刷新

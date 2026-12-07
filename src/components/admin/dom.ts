@@ -55,7 +55,7 @@ export const PRIMARY = "text-accent font-medium disabled:opacity-40";
 /** 次要动作：取消 / 撤回 */
 export const PLAIN = "hover:text-accent disabled:opacity-40";
 /** 删除 */
-export const DANGER = "hover:text-red-600 disabled:opacity-40";
+export const DANGER = "hover:text-danger disabled:opacity-40";
 
 /**
  * 「插图」入口：一个 label 套着隐藏的 file input。
