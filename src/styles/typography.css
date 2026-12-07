@@ -100,7 +100,10 @@
     }
 
     li {
-      @apply marker:text-muted-foreground;
+      /* 中文短列表项间收紧到 0.25em：prose 默认 0.5em 是英文松散列表
+         的值，每项 1–2 行的中文列表会显得项项都是独立段落；
+         行高继承正文 1.86 不变，紧凑感靠项间距而不是行距。 */
+      @apply marker:text-muted-foreground my-[0.25em];
     }
 
     hr {
