@@ -11,16 +11,28 @@
   --color-code-background: var(--code-background);
   --color-danger: var(--danger);
   --color-note-background: var(--note-background);
-  /* Noto Serif SC 经公共布局中的 Web Fonts Mirror 加载；
-     下载期间及失败时回退本机宋体，代码保留独立等宽栈。 */
+  /* 单一声部：思源黑体（Noto Sans SC）。正文、标题、界面文字同族，
+     层级靠字号、字重与颜色区分。
+     为什么放弃宋体：中文衬线在一篇长文里要拉 1.1 MB 字体分片
+     （正文用字跨度大，切片多），而小字号下细小横笔还会糊；
+     黑体同文只要 889 KB 且小字清楚。实测数据见 docs/R-14。 */
   --font-app:
-    "Noto Serif", "Noto Serif SC", "Noto Serif CJK SC", "Source Han Serif SC",
-    "Songti SC", "STSong", "SimSun", serif;
-  --font-latin: "Noto Serif", Georgia, "Noto Serif SC", serif;
+    "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB",
+    "Source Han Sans SC", system-ui, sans-serif;
+  /* 拉丁与数字跟随正文声部（黑体配西文无衬线）。 */
+  --font-latin:
+    "Noto Sans SC", "Noto Sans", "PingFang SC", "Microsoft YaHei", system-ui,
+    sans-serif;
+  /* 代码栈：拉丁与符号走 Noto Sans Mono（Google 版不含汉字）；
+     中文注释必须显式落到 Noto Sans SC，否则一路回退到
+     monospace 泛型，Windows 会解析成宋体 SimSun，和黑体正文打架。
+     Noto Sans SC 已随正文加载，这里不产生额外字体下载。 */
   --font-code:
-    "Noto Sans Mono", "Noto Sans Mono CJK SC", ui-monospace, SFMono-Regular,
-    Menlo, Consolas, "Cascadia Mono", monospace;
+    "Noto Sans Mono", "Noto Sans Mono CJK SC", "Noto Sans SC", ui-monospace,
+    SFMono-Regular, Menlo, Consolas, "Cascadia Mono", monospace;
   --font-mono: var(--font-code);
+  /* 界面体：日期、摘要、页脚、统计、表单这类辅助文字，与正文同族。 */
+  --font-ui: var(--font-app);
 }
 
 /* 阅读态排版。字号行高只在这里定义一次：
@@ -28,50 +40,46 @@
    编辑态和阅读态必须是同一个值，不然写的时候的换行位置跟发出去的对不上。
    中文宋体采用 17/18px、行高 1.9，纯英文阅读采用 1.7。 */
 :root {
-  --layout-max-width: 42rem;
+  --layout-max-width: 44rem;
+  /* 页边注：正文从 18px 起步。宋体在 17px 以下笔画会糊，
+     18px / 1.86 是这套纸面排版的可读基线。 */
   --reading-font-size: 1.0625rem;
-  --reading-line-height: 1.9;
+  --reading-line-height: 1.86;
   --reading-letter-spacing: 0;
-}
-
-/* Tailwind 的 sm 断点 */
-@media (width >= 40rem) {
-  :root {
-    --reading-font-size: 1.125rem;
-  }
 }
 
 /* 短文在列表里是索引不是长文：字号要跟旁边文章的简介对齐，
    否则同一列表里混着两套字号，短文会显得又大又松。
    挂在元素上而不是覆盖 :root，编辑器落在同一棵子树里就自动跟着变。 */
 .reading-note {
-  --reading-font-size: 0.9375rem;
-  --reading-line-height: 1.6;
+  --reading-font-size: 1rem;
+  --reading-line-height: 1.7;
   /* 也直接生效：评论正文、评论输入框这类地方没有 .app-prose，
      但同样要落在这一档上 */
   font-size: var(--reading-font-size);
   line-height: var(--reading-line-height);
 }
 
-/* 页面主色板。代码块的语法高亮配色在 astro.config.ts 的 shikiConfig。 */
-/* 代码块底色不用 shiki 主题自带的（纯白 / 纯黑），它们跟纸感的页面底色对不上。
-   这里单独给一个只比页面底色深一档（暗色则浅一档）的值：能从正文里分出来，又不割裂。 */
+/* 页面主色板：中性纸 + 单一靛蓝。
+   中性纸白与墨黑构成底与字，唯一的套色是印刷靛蓝，只用于链接、当前项与
+   焦点。没有纹理、没有渐变、没有彩色色块。
+   对比度：正文 15.7:1、套色 8.3:1、最弱的 faint 4.9:1（浅色）；
+   深色对应 14.5 / 7.6 / 5.4。改色时必须重新核算这四档。 */
 /* Light theme values */
 :root,
 [data-theme="light"] {
-  --background: #e3e2de;
-  --note-background: oklch(0.925 0.006 90);
-  --paper-grain-blend: multiply;
-  --foreground: #30302e;
-  --accent: #595955;
-  --accent-foreground: #e3e2de;
-  --muted: #d8d8d2;
-  --muted-foreground: #595955;
+  --background: #f6f6f4;
+  --note-background: #ecece8;
+  --foreground: #1c1c1a;
+  --accent: #2f4a6b;
+  --accent-foreground: #f6f6f4;
+  --muted: #ece8dc;
+  --muted-foreground: #5f5a50;
   /* 比 muted-foreground 再弱一档。列表里日期属于索引信息，
      要排在标题、简介之后，三级递减才不糊成一片。 */
-  --faint: #65655f;
-  --border: #c7c7c0;
-  --code-background: #dadad4;
+  --faint: #6f6a60;
+  --border: #e2e2dd;
+  --code-background: #ecece8;
   /* 危险操作（标为垃圾、退出登录失败提示）。以前直接用 Tailwind 的
      red-600，在深色底上只有 3.4:1；这里给两套都过 4.5:1 的色值。 */
   --danger: #8c3b32;
@@ -79,16 +87,15 @@
 
 /* Dark theme values */
 [data-theme="dark"] {
-  --background: #1d1d1b;
-  --note-background: oklch(0.245 0.006 90);
-  --paper-grain-blend: soft-light;
-  --foreground: #e4e4df;
-  --accent: #a6a6a0;
-  --accent-foreground: #1d1d1b;
-  --muted: #2c2c29;
-  --muted-foreground: #a6a6a0;
-  --faint: #85857f;
-  --border: #3d3d38;
-  --code-background: #252523;
+  --background: #14161a;
+  --note-background: #1b1e24;
+  --foreground: #e8e6e0;
+  --accent: #93a9c8;
+  --accent-foreground: #14161a;
+  --muted: #1d2026;
+  --muted-foreground: #a5a29a;
+  --faint: #8f8c84;
+  --border: #2a2d33;
+  --code-background: #1b1e24;
   --danger: #d99b95;
 }

@@ -15,16 +15,30 @@
     overflow-x: clip;
   }
 
-  /* 纹理仅参与背景混合，不覆盖文字和交互；240px 平铺避免大图下载。 */
+  /* ===== 交互语言（全站唯一规则）：焦点不画框 =====
+     键盘焦点靠元素自身状态表达：链接 → 出现/加深下划线；
+     按钮 → 变靛蓝；输入框 → 边框变实线靛蓝。
+     不用 outline 框（虚线/实线、直角/圆角的概念都不存在了）。
+     这里是兜底层，组件不得反向覆盖。 */
+  a,
+  button {
+    @apply focus-visible:text-accent;
+  }
+
+  a {
+    @apply focus-visible:decoration-accent focus-visible:underline;
+  }
+
+  /* 不铺纹理：纸是颜色，不是贴图。靠纸色、栏线和字号阶跃建立质感。
+     基准字重 400：黑体 Regular 本就是为屏幕设计的字重，
+     宋体时代"全局抬到 500 防发虚"的理由换字体后不再成立；
+     强调在 700（标题、加粗），小字 UI 元素按需单独用 500。 */
   body {
+    font-weight: 400;
     font-kerning: normal;
     text-autospace: normal;
     line-break: strict;
     hanging-punctuation: allow-end;
-    background-image: url("/paper-grain.svg");
-    background-repeat: repeat;
-    background-size: 240px 240px;
-    background-blend-mode: var(--paper-grain-blend);
   }
 
   time,
@@ -53,7 +67,10 @@
   input,
   textarea,
   select {
-    @apply outline-accent outline-offset-1 focus-visible:no-underline focus-visible:outline-2 focus-visible:outline-dashed;
+    @apply outline-none;
+    &:focus-visible {
+      border-color: var(--accent);
+    }
   }
 
   /* placeholder 是这些表单控件唯一的引导文字（也是唯一的"标签"），
@@ -88,12 +105,11 @@
    保持只有一条线在说话。 */
 @utility field-frame {
   @apply border-border transition-colors;
-  /* 用显式选择器而不是 @apply 带 focus-within: 前缀：后者与 border-border 的
-     落库顺序不稳定，实测边框没有变透明。 */
+  /* 焦点不画框：聚焦时边框从灰变实线靛蓝，一条边框说两件事（状态与边界）。
+     用显式选择器而不是 @apply 带 focus-within: 前缀：后者与 border-border 的
+     落库顺序不稳定，实测样式不生效。 */
   &:focus-within {
-    border-color: transparent;
-    outline: 2px dashed var(--accent);
-    outline-offset: 1px;
+    border-color: var(--accent);
   }
 }
 

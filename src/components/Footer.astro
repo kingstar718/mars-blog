@@ -17,7 +17,9 @@ const currentYear = new Date().getFullYear();
 const copyright = `© ${currentYear} `;
 ---
 
-<footer class="app-layout text-muted-foreground mt-auto text-sm">
+<footer
+  class="app-layout text-muted-foreground font-ui mt-auto text-[0.8125rem]"
+>
   {/* 版权居中，退出绝对定位到右端：两者在同一行，且版权不会被挤偏 */}
   <div class="relative flex items-center justify-center pt-12 pb-8">
     {/* 全站合计镜像摆在左端，和右端的退出对称，版权仍然居中 */}

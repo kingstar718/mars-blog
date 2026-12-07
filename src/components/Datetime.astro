@@ -18,7 +18,10 @@ const { pubDatetime, size = "sm", class: className = "" } = Astro.props;
 {/* faint 而不是 muted-foreground：日期是索引信息，在标题、简介之后 */}
 <div class:list={["text-faint flex items-center", className]}>
   <time
-    class:list={["text-sm", { "sm:text-base": size === "lg" }]}
+    class:list={[
+      "font-ui tabular-nums",
+      size === "lg" ? "text-[0.9375rem]" : "text-[0.8125rem]",
+    ]}
     datetime={formatMachine(pubDatetime)}
   >
     {formatDisplay(pubDatetime)}

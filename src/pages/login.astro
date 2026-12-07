@@ -23,7 +23,11 @@ const next = safeNext(Astro.url.searchParams.get("next"));
     </div>
 
     <div class="text-muted-foreground mt-3 flex items-center gap-4 text-sm">
-      <button type="submit" class="text-accent font-medium">进去</button>
+      <button
+        type="submit"
+        class="focus-visible:decoration-accent hover:text-accent text-accent font-medium decoration-1 underline-offset-[3px] hover:underline focus-visible:underline"
+        >进去</button
+      >
       <button type="button" id="logout" hidden class="hover:text-danger">
         退出登录
       </button>

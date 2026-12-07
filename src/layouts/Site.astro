@@ -28,11 +28,15 @@ const pageTitle = title === site.title ? title : `${title} · ${site.title}`;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {
+      /* 字体走第三方镜像是有意选择，不是待优化的疏漏：
+        本站不引入字体子集化/自托管链路，换镜像或换加载方式前先确认这条约定。 */
+    }
     <link rel="preconnect" href="https://font.webcache.cn" />
     <link rel="preconnect" href="https://font.webstatic.cn" crossorigin />
     <link
       rel="stylesheet"
-      href="https://font.webcache.cn/google/css2?family=Noto+Serif:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+Mono:wght@400;500&display=swap"
+      href="https://font.webcache.cn/google/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Sans+Mono:wght@400;500&display=swap"
     />
     {/* 不声明的话浏览器会自己去要 /favicon.ico，每个页面白挨一个 404 */}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

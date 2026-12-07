@@ -10,7 +10,7 @@
  * 浅色最低 4.79:1、深色最低 4.72:1，均高于 WCAG AA 的 4.5:1。
  *
  * 改色时的约束：任何前景色都必须与同模式的 --code-background
- * （浅色 #dadad4、深色 #252523）达到 4.5:1 以上。
+ * （浅色 #ecece8、深色 #1b1e24）达到 4.5:1 以上。
  */
 
 const scope = (names, settings) => ({ scope: names, settings });
@@ -123,7 +123,7 @@ const make = (name, type, colors) => ({
 });
 
 export const inkLight = make("ink-light", "light", {
-  background: "#dadad4",
+  background: "#ecece8",
   foreground: "#30302e",
   comment: "#5c5c56",
   keyword: "#3f4650",
@@ -139,7 +139,7 @@ export const inkLight = make("ink-light", "light", {
 });
 
 export const inkDark = make("ink-dark", "dark", {
-  background: "#252523",
+  background: "#1b1e24",
   foreground: "#e4e4df",
   comment: "#8f8f88",
   keyword: "#b9c2cc",

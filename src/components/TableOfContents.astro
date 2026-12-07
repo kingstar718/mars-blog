@@ -99,7 +99,7 @@ const show = toc.length >= 2 || isSidebar;
       <div class="font-app contents font-medium xl:hidden">
         <button
           type="button"
-          class="text-muted-foreground hover:text-accent focus-visible:outline-accent group flex cursor-pointer items-center gap-1.5 text-sm font-medium focus-visible:no-underline focus-visible:outline-2 focus-visible:outline-dashed"
+          class="text-muted-foreground hover:text-accent font-ui group flex cursor-pointer items-center gap-1.5 text-[0.8125rem] font-medium"
           data-disclosure
           aria-expanded="false"
           aria-controls="post-toc-panel"
@@ -140,7 +140,7 @@ const show = toc.length >= 2 || isSidebar;
   #toc-sidebar a:lang(en),
   #post-toc-panel a:lang(en) {
     font-family: var(--font-latin);
-    font-weight: 400;
+    font-weight: 500;
     letter-spacing: 0;
   }
 
@@ -184,7 +184,7 @@ const show = toc.length >= 2 || isSidebar;
     display: block;
     writing-mode: vertical-rl;
     font-size: 0.75rem;
-    font-weight: 400;
+    font-weight: 500;
     line-height: 1;
     letter-spacing: 0.25em;
     max-height: 4rem;

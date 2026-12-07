@@ -38,7 +38,7 @@ const { slug } = Astro.props;
 
     {/* 称呼和提交挤在同一行：一条评论不值得占三行 */}
     <div
-      class="text-muted-foreground mt-3 flex flex-wrap items-center gap-4 text-sm"
+      class="text-muted-foreground font-ui mt-3 flex flex-wrap items-center gap-4 text-[0.875rem]"
     >
       {
         /* 称呼框必须有常态可见的下边框：原来全透明的边框让它在截图里
@@ -51,10 +51,14 @@ const { slug } = Astro.props;
         required
         maxlength="24"
         placeholder="称呼"
-        class="border-border w-32 border-b bg-transparent py-1 focus-visible:border-transparent"
+        class="border-border w-32 border-b bg-transparent py-1"
       />
-      <button type="submit" class="text-accent font-medium">提交</button>
-      <span id="comment-hint" class="text-faint text-xs"></span>
+      <button
+        type="submit"
+        class="focus-visible:decoration-accent hover:text-accent text-accent font-medium decoration-1 underline-offset-[3px] hover:underline focus-visible:underline"
+        >提交</button
+      >
+      <span id="comment-hint" class="text-faint font-ui text-[0.75rem]"></span>
     </div>
   </form>
 </section>
@@ -113,7 +117,7 @@ const { slug } = Astro.props;
             comment.status === "pending" ? "<span>待审</span>" : "";
           const buttons =
             admin && comment.status !== "spam"
-              ? `<span class="ms-auto flex gap-3 text-xs opacity-0 transition-opacity group-hover/comment:opacity-100 focus-within:opacity-100 max-md:opacity-70">
+              ? `<span class="ms-auto font-ui flex gap-3 text-xs opacity-0 transition-opacity group-hover/comment:opacity-100 focus-within:opacity-100 max-md:opacity-70">
                 ${
                   comment.status === "pending"
                     ? `<button type="button" class="hover:text-accent" data-comment="${comment.id}" data-status="approved">通过</button>`
@@ -131,7 +135,7 @@ const { slug } = Astro.props;
               : "";
           return `
           <li class="group/comment ${comment.status === "pending" ? "opacity-70" : ""}">
-            <div class="text-faint flex items-baseline gap-3 text-sm">
+            <div class="text-faint font-ui flex items-baseline gap-3 text-[0.8125rem]">
               <span class="text-muted-foreground">${escape(comment.author)}</span>
               <time class="tabular-nums">${escape(comment.created_at)}</time>
               ${pending}${buttons}

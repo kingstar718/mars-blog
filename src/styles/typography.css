@@ -8,7 +8,7 @@
     font-size: var(--reading-font-size);
     line-height: var(--reading-line-height);
     letter-spacing: var(--reading-letter-spacing);
-    font-weight: 500;
+    font-weight: 400;
     min-width: 0;
     overflow-wrap: anywhere;
 
@@ -47,28 +47,28 @@
       @apply text-foreground;
     }
 
-    /* 标题层级只靠字号、字重和段前留白区分：
+    th {
+      @apply text-foreground;
+    }
+
+    /* 标题层级靠字号、字重和段前留白区分：
        中文没有真正的斜体，浏览器合成的倾斜体很难看，所以不用斜体；
-       段前留白比字号更能表达从属关系，因此三级之间拉开的是 margin-top。
-       中文宋体标题使用 bold 字重和细微字距。 */
+       段前留白比字号更能表达从属关系，三级之间拉开的是 margin-top
+       （H2 段前保持 ≥1 个正文行高，低于这个值章节分组会糊）。
+       标题用 600 而不是 700：黑体笔画本身粗，700 在 23px 下会结成
+       黑块；正文 400 / 标题 600 / strong 700 的灰度阶梯更匀。
+       黑体标题不加字距：黑体字面满、笔画均匀，正字距会让方块字
+       离散出网格（宋体才需要"细微字距"给细笔画松气）。 */
     h2 {
-      @apply mt-12 mb-3 text-[1.3em] leading-snug font-bold;
+      @apply mt-10 mb-2.5 text-[1.3em] leading-snug font-semibold;
     }
 
     h3 {
-      @apply mt-8 mb-2 text-[1.125em] leading-snug font-bold;
+      @apply mt-7 mb-2 text-[1.125em] leading-snug font-semibold;
     }
 
     h4 {
-      @apply mt-6 mb-2 text-[1em] leading-snug font-bold;
-    }
-
-    :is(h1, h2, h3, h4) {
-      letter-spacing: 0.03em;
-    }
-
-    :is(h1, h2, h3, h4):lang(en) {
-      letter-spacing: 0;
+      @apply mt-5 mb-2 text-[1em] leading-snug font-semibold;
     }
 
     p,
@@ -92,7 +92,7 @@
     }
 
     a {
-      @apply text-foreground hover:text-accent decoration-faint wrap-break-word decoration-dashed decoration-1 underline-offset-4 focus-visible:no-underline;
+      @apply text-accent decoration-accent/40 hover:decoration-accent focus-visible:decoration-accent wrap-break-word decoration-1 underline-offset-[3px];
     }
 
     ul {
@@ -161,7 +161,6 @@
       text-align: left;
       letter-spacing: 0;
       text-autospace: no-autospace;
-      @apply focus-visible:outline-accent focus-visible:border-transparent focus-visible:outline-2 focus-visible:outline-dashed;
     }
   }
 

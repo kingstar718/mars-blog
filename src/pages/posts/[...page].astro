@@ -56,20 +56,20 @@ const grouped = groupByYear(posts);
       <section class="mb-8 last:mb-0">
         {/* 年份吸顶：长列表滚过几屏后年份会离开视野，读者得自己去猜
             这篇文章是哪一年的。吸顶把分组标题变成唯一的定位糖。 */}
-        <h2 class="text-faint bg-background sticky top-0 z-10 mb-1 py-1 text-sm tabular-nums">
+        <h2 class="text-faint bg-background font-ui sticky top-0 z-10 mb-1 py-1 text-[0.8125rem] tabular-nums">
           {year}
         </h2>
         {yearPosts.map(post => (
           <div class="flex items-baseline gap-4 py-1.5">
             <time
-              class="text-faint w-12 shrink-0 text-sm tabular-nums"
+              class="text-faint font-ui w-12 shrink-0 text-[0.8125rem] tabular-nums"
               datetime={toSiteString(post.data.pubDatetime)}
             >
               {toSiteString(post.data.pubDatetime).slice(5, 10)}
             </time>
             <a
               href={`/posts/${post.id}`}
-              class="hover:text-accent decoration-faint decoration-dashed decoration-1 underline-offset-4 hover:underline focus-visible:no-underline"
+              class="hover:text-accent decoration-border hover:decoration-accent text-[1.0625rem] leading-[1.6] decoration-1 underline-offset-[3px] hover:underline"
             >
               <EntryTitle title={post.data.title} />
             </a>

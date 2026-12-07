@@ -22,7 +22,10 @@ const { pubDatetime, key } = Astro.props;
 <article
   class="note-surface timeline-item group bg-note-background relative mb-4 rounded-md px-4 py-3 last:mb-0 sm:px-5 sm:py-4"
 >
-  <Datetime pubDatetime={pubDatetime} class="note-date tabular-nums" />
+  <Datetime
+    pubDatetime={pubDatetime}
+    class="note-date font-ui text-[0.8125rem] tabular-nums"
+  />
   {
     /*
     正文走 app-prose 的阅读态字号：这一页上只有随记，每条都是完整内容，

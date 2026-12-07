@@ -11,3 +11,4 @@ worker-configuration.d.ts
 src/content/media-manifest.json
 .DS_Store
 *.log
+.impeccable/

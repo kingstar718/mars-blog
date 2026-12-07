@@ -46,17 +46,14 @@ const navLinkClass = "hover:text-accent block px-2 py-2 font-medium sm:py-1";
   跳转到正文
 </a>
 
-<header class="app-layout font-app">
+<header class="app-layout">
   <div class="flex items-center justify-between py-4 sm:py-6">
     {
       /* 标题和栏目同组。基线对齐而不是居中：两者字号不同，
         居中会让栏目看着往上飘 */
     }
     <div class="flex items-baseline gap-1 sm:gap-3">
-      <a
-        href="/"
-        class="text-xl leading-none font-semibold tracking-[0.04em] whitespace-nowrap sm:text-2xl"
-      >
+      <a href="/" class="text-xl leading-none font-semibold whitespace-nowrap">
         {site.title}
       </a>
 

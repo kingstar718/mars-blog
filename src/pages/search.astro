@@ -35,11 +35,16 @@ const index = [
       type="search"
       name="q"
       placeholder="搜索文章和随记"
-      class="border-border w-full border-b bg-transparent py-2 focus-visible:border-transparent"
+      class="border-border w-full border-b bg-transparent py-2"
     />
   </form>
 
-  <p id="search-count" class="text-muted-foreground mb-6 text-sm" hidden></p>
+  <p
+    id="search-count"
+    class="text-muted-foreground font-ui mb-6 text-[0.8125rem]"
+    hidden
+  >
+  </p>
   <ul id="search-results" class="space-y-6"></ul>
 </Site>
 
@@ -94,21 +99,28 @@ const index = [
       .replace(/^\s{0,3}#{1,6}\s+/gm, "")
       .replace(/^\s*[-*+]\s+/gm, "");
 
+  /* 结果条目的链接交互与文章列表同一套：hover 变色 + 下划线，
+     不能只有变色——列表页是这个语言，搜索结果要像同一站点的条目 */
+  const resultLinkClass =
+    "hover:text-accent decoration-border hover:decoration-accent decoration-1 underline-offset-[3px] hover:underline";
+
   const titleHtml = (item: { href: string; title: string }) => {
     if (item.href.startsWith("/posts")) {
       const { base, tags } = splitTitle(item.title);
-      return `<h2 class="mt-1 text-lg font-medium">
-        <a href="${item.href}" class="hover:text-accent">${escapeHtml(base)}${tags
+      return `<h2 class="mt-1 text-[1.0625rem] leading-[1.6]">
+        <a href="${item.href}" class="${resultLinkClass}">${escapeHtml(
+          base
+        )}${tags
           .map(
             tag =>
-              ` <span class="text-faint text-[0.7em] font-normal">${escapeHtml(
-                tag
-              )}</span>`
+              ` <span class="text-faint text-[0.7em]">${escapeHtml(tag)}</span>`
           )
           .join("")}</a>
       </h2>`;
     }
-    return `<a href="/notes" class="hover:text-accent text-sm">随记</a>`;
+    return `<h2 class="mt-1 text-[1.0625rem] leading-[1.6]">
+      <a href="/notes" class="${resultLinkClass}">随记</a>
+    </h2>`;
   };
 
   const render = (query: string) => {
@@ -135,12 +147,12 @@ const index = [
           return `
               <li>
                 <div class="text-faint flex items-center">
-                  <time class="text-sm" datetime="${formatMachine(
+                  <time class="text-faint font-ui text-[0.8125rem] tabular-nums" datetime="${formatMachine(
                     item.pubDatetime
                   )}">${formatDisplay(item.pubDatetime)}</time>
                 </div>
                 ${titleHtml(item)}
-                <p class="text-muted-foreground mt-1 text-sm leading-relaxed">${escapeHtml(
+                <p class="text-muted-foreground font-ui mt-1.5 text-[0.9375rem] leading-[1.7]">${escapeHtml(
                   body
                 )}</p>
               </li>`;
@@ -158,21 +170,21 @@ const index = [
             return `
               <li>
                 <div class="text-faint flex items-center">
-                  <time class="text-sm" datetime="${formatMachine(
+                  <time class="text-faint font-ui text-[0.8125rem] tabular-nums" datetime="${formatMachine(
                     item.pubDatetime
                   )}">${formatDisplay(item.pubDatetime)}</time>
                 </div>
                 ${titleHtml(item)}
-                <p class="text-muted-foreground mt-1 text-sm leading-relaxed">${escapeHtml(
+                <p class="text-muted-foreground font-ui mt-1.5 text-[0.9375rem] leading-[1.7]">${escapeHtml(
                   body
                 )}</p>
               </li>`;
           })
           .join("")
       : q
-        ? `<li class="text-muted-foreground text-sm">没有找到「${escapeHtml(
+        ? `<li class="text-muted-foreground font-ui text-[0.9375rem] leading-[1.7]">没有找到「${escapeHtml(
             query
-          )}」。试试更短的关键词，或者直接去<a href="/posts" class="hover:text-accent decoration-faint underline decoration-dashed underline-offset-4">文章列表</a>翻。</li>`
+          )}」。试试更短的关键词，或者直接去<a href="/posts" class="text-accent underline decoration-accent/40 underline-offset-[3px] hover:decoration-accent">文章列表</a>翻。</li>`
         : "";
   };
 
