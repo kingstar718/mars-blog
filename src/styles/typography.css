@@ -1,16 +1,24 @@
-@plugin "@tailwindcss/typography";
+/* ===== 正文排版（显式终值层）=====
+   2026-12 重构：移除 @tailwindcss/typography 预设。此前本文件是
+   "prose 预设 + 覆盖"两层，最终生效的是差值，无法一眼说出终值；
+   现在每一行就是最终值。
+   数值依据：W3C《中文排版需求》(clreq)——行长为字号整数倍、
+   行距 1.5–2×、避头尾、密排；校验参照 sofish/typo.css（2026 现代化版，
+   以 CLReq 为基线）与 sivan/heti 的垂直网格思想。
+   设计决策见 DESIGN.md「排版」与 docs/R-14。 */
 
 @layer base {
-  /* ===== Override default Tailwind Typography styles ===== */
   .app-prose {
-    /* 字号行高走 theme.css 里的 --reading-*：那一份同时喂给编辑器 */
-    @apply prose;
+    /* 字号行高走 theme.css 里的 --reading-*：那一份同时喂给就地编辑器 */
     font-size: var(--reading-font-size);
     line-height: var(--reading-line-height);
     letter-spacing: var(--reading-letter-spacing);
     font-weight: 400;
+    color: var(--color-foreground);
     min-width: 0;
     overflow-wrap: anywhere;
+
+    /* ===== 语义：中西混排与强调 ===== */
 
     :is(p, li, blockquote, td):lang(en) {
       font-family: var(--font-latin);
@@ -20,6 +28,7 @@
       letter-spacing: 0;
     }
 
+    /* 中文横排两端对齐 + 避头尾（避头尾由 body 的 line-break: strict 承担） */
     :is(p, li) {
       text-align: justify;
     }
@@ -28,6 +37,7 @@
       text-align: left;
     }
 
+    /* 中文没有真正的斜体：强调用着重号（clreq 惯例），英文保留斜体 */
     em:lang(zh) {
       font-style: normal;
       text-emphasis: filled dot;
@@ -36,127 +46,207 @@
 
     em:lang(en) {
       font-style: italic;
-      text-emphasis: none;
     }
 
-    h1,
-    h2,
-    h3,
-    h4,
-    th {
-      @apply text-foreground;
+    /* ===== 标题 =====
+       层级靠字重（600）与段前留白区分，字号刻意贴近正文（1–1.125em）：
+       黑体字面率高，大字号标题会结成黑块，压缩后整页以正文为主导。
+       段前留白比字号更能表达从属关系（H2 段前 ≥1 个正文行高）。
+       文章标题 H1 在 [slug] 页单独定（20px/700，与站名同档）。
+       detector 的 flat-type-hierarchy（advisory）因此常驻，
+       属于"已知并接受"：安静的优先级高于步距规则。
+       黑体标题不加字距：字面满、笔画均匀，正字距会让方块字离散出网格。 */
+    h1 {
+      font-size: 1.25em;
+      font-weight: 700;
+      line-height: 1.375;
+      margin: 2.35em 0 0.6em;
     }
 
-    th {
-      @apply text-foreground;
-    }
-
-    /* 标题层级靠字号、字重和段前留白区分：
-       中文没有真正的斜体，浏览器合成的倾斜体很难看，所以不用斜体；
-       段前留白比字号更能表达从属关系，三级之间拉开的是 margin-top
-       （H2 段前保持 ≥1 个正文行高，低于这个值章节分组会糊）。
-       标题用 600 而不是 700：黑体笔画本身粗，700 在 23px 下会结成
-       黑块；正文 400 / 标题 600 / strong 700 的灰度阶梯更匀。
-       黑体标题不加字距：黑体字面满、笔画均匀，正字距会让方块字
-       离散出网格（宋体才需要"细微字距"给细笔画松气）。 */
     h2 {
-      @apply mt-10 mb-2.5 text-[1.3em] leading-snug font-semibold;
+      font-size: 1.125em;
+      font-weight: 600;
+      line-height: 1.375;
+      margin: 2.35em 0 0.6em;
     }
 
     h3 {
-      @apply mt-7 mb-2 text-[1.125em] leading-snug font-semibold;
+      font-size: 1em;
+      font-weight: 600;
+      line-height: 1.375;
+      margin: 1.65em 0 0.45em;
     }
 
-    h4 {
-      @apply mt-5 mb-2 text-[1em] leading-snug font-semibold;
+    h4,
+    h5,
+    h6 {
+      font-size: 1em;
+      font-weight: 600;
+      line-height: 1.375;
+      margin: 1.2em 0 0.45em;
     }
 
-    p,
-    strong,
-    ol,
-    ul,
-    figcaption,
-    table,
-    code {
-      @apply text-foreground;
-    }
+    /* ===== 段落与行内 ===== */
 
-    /* 宋体强调以 700 字重区分正文。 */
-    strong {
-      @apply font-bold;
-    }
-
-    /* 配合 1.9 行高，段距采用 1.2em。 */
+    /* 段距 1.2em：段间视觉空隙约 2.06em ≈ 2.4× 行间空隙（0.86em），
+       段落边界清晰又不隔断 */
     p {
-      @apply my-[1.2em];
+      margin: 1.2em 0;
+    }
+
+    strong {
+      font-weight: 700;
     }
 
     a {
-      @apply text-accent decoration-accent/40 hover:decoration-accent focus-visible:decoration-accent wrap-break-word decoration-1 underline-offset-[3px];
+      color: var(--color-accent);
+      text-decoration: underline;
+      text-decoration-color: color-mix(
+        in oklab,
+        var(--color-accent) 40%,
+        transparent
+      );
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+      overflow-wrap: anywhere;
+
+      &:hover {
+        text-decoration-color: var(--color-accent);
+      }
+    }
+
+    /* ===== 列表 =====
+       clreq：项间距收紧到 0.25em——每项 1–2 行的中文短列表，
+       0.5em（英文松散列表惯例）会显得项项都是独立段落；
+       行高继承正文 1.86，紧凑感靠项间距而不是行距。 */
+    ul,
+    ol {
+      margin: 0 0 1.25em;
+      padding-inline-start: 1.625em;
     }
 
     ul {
-      @apply overflow-x-clip;
+      list-style-type: disc;
+      overflow-x: clip;
+    }
+
+    ol {
+      list-style-type: decimal;
+    }
+
+    ul ul,
+    ol ul {
+      list-style-type: circle;
+    }
+
+    ol ol,
+    ul ol {
+      list-style-type: lower-alpha;
     }
 
     li {
-      /* 中文短列表项间收紧到 0.25em：prose 默认 0.5em 是英文松散列表
-         的值，每项 1–2 行的中文列表会显得项项都是独立段落；
-         行高继承正文 1.86 不变，紧凑感靠项间距而不是行距。 */
-      @apply marker:text-muted-foreground my-[0.25em];
+      margin: 0.25em 0;
+
+      &::marker {
+        color: var(--color-muted-foreground);
+      }
     }
 
+    /* ===== 分隔、引用与媒体 ===== */
+
     hr {
-      @apply border-border;
+      border: 0;
+      border-top: 1px solid var(--color-border);
+      margin: 2.5em 0;
+    }
+
+    /* 引用块：左边框已经表达「这是引用」，不做透明度弱化——
+       引用是读者会认真读的内容，压透明度只会让文字发灰。
+       字重 500 是 prose 时代的既有观感，显式保留。 */
+    blockquote {
+      margin: 1.6em 0;
+      padding-inline-start: 1em;
+      border-inline-start: 1px solid var(--color-border);
+      font-weight: 500;
+      overflow-wrap: anywhere;
     }
 
     /* 高度必须封顶：手机竖构图的照片按原比例能占满整屏，
        在时间线里内联展开时尤其糟。w-auto 让浏览器按 max-h 反推宽度，
        宽高比不会被压扁（图片自带 width/height，由 astro:assets 注入）。 */
     img {
-      @apply border-border mx-auto max-h-[70vh] w-auto rounded-md border;
+      margin-block: 2em;
+      max-height: 70vh;
+      width: auto;
+      border: 1px solid var(--color-border);
+      border-radius: 0.375rem;
+      margin-inline: auto;
+    }
+
+    figure {
+      margin: 2em 0;
     }
 
     figcaption {
-      @apply opacity-75;
+      margin-top: 0.857em;
+      font-size: 0.857em;
+      text-align: center;
+      color: var(--color-muted-foreground);
     }
 
-    /* prose 默认把表格压到 0.875em，中文在表格里会偏小 */
+    /* ===== 表格 =====
+       prose 时代曾压到 0.875em，中文在表格里偏小；显式定 0.95em。
+       display: block + 横向滚动：宽表格不破栏（手机上尤其常见）。 */
     table {
-      @apply block max-w-full overflow-x-auto text-[0.95em];
-      font-variant-numeric: lining-nums tabular-nums;
+      display: block;
+      max-width: 100%;
+      overflow-x: auto;
       overscroll-behavior-x: contain;
+      font-size: 0.95em;
+      font-variant-numeric: lining-nums tabular-nums;
+      margin-block: 2em;
 
       th,
       td {
-        @apply border-border border p-2;
+        border: 1px solid var(--color-border);
+        padding: 0.5rem;
       }
 
       th {
-        @apply py-1.5;
+        padding-block: 0.375rem;
       }
     }
 
     /* 行内代码：只留左右内边距，上下留白会顶开行、破坏中文的行节奏；
        左右各留 0.15em 外边距，中英混排时不至于贴着汉字 */
     code {
-      @apply bg-muted/75 text-foreground mx-[0.15em] rounded px-1.5 py-0.5 font-medium wrap-break-word before:content-none after:content-none;
       font-family: var(--font-code);
+      font-size: 0.875em;
+      font-weight: 500;
+      color: var(--color-foreground);
+      background: color-mix(in oklab, var(--color-muted) 75%, transparent);
+      border-radius: 0.25rem;
+      padding: 2px 6px;
+      margin-inline: 0.15em;
+      overflow-wrap: anywhere;
+
+      &::before,
+      &::after {
+        content: none;
+      }
     }
 
     /* 代码块里的 code 要把行内代码那套完全卸掉。
-       mx-0 尤其不能少：上面给行内代码留了 0.15em 左右外边距，
+       margin-inline 0 尤其不能少：上面给行内代码留了 0.15em 左右外边距，
        而这里 flex-basis 已经是 100%，再带外边距就恒定超出容器 0.3em，
        结果是不管代码多短，底部都挂着一条横向滚动条。 */
     .astro-code code {
-      @apply mx-0 flex-[1_0_100%] bg-inherit p-0 font-normal;
-    }
-
-    /* prose 默认给引用块加斜体，中文没有真正的意大利体，去掉。
-       不做透明度弱化：引用是读者会认真读的内容，靠左边框已经能
-       表达「这是引用」，压透明度只会让文字发灰（13.5:1 → ~9:1）。 */
-    blockquote {
-      @apply border-border border-s wrap-break-word not-italic;
+      margin-inline: 0;
+      padding: 0;
+      background: inherit;
+      font-size: inherit;
+      font-weight: 400;
+      flex: 1 0 100%;
     }
 
     pre {
@@ -172,7 +262,7 @@
      结构由 NoteImageZoom.astro 在运行时搭出来（markdown 只能直出 <img>）。
      文章详情页不加这个类，图仍然满宽。
 
-     注意这一块必须在 .app-prose 之外——写进去会把后面的 prose 规则一起
+     注意这一块必须在 .app-prose 之外——写进去会把后面的正文规则一起
      圈进短文作用域，文章页的代码、表格、引用块会集体失去样式。 */
   .note-thumbs {
     p:has(img) {
@@ -218,7 +308,7 @@
     }
   }
 
-  /* ===== Code Blocks & Syntax Highlighting ===== */
+  /* ===== 代码块与语法高亮 ===== */
   /* Astro 6 的 shiki 双主题输出类名是 astro-code，颜色经 defaultColor:false
      全部落到 --shiki-light/--shiki-dark 变量（见 astro.config.mjs）。
      底色统一走 --code-background，不用 shiki 主题的纯白/纯黑；
