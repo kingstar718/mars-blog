@@ -15,7 +15,16 @@ import { inkDark, inkLight } from "./scripts/shiki-ink-theme.mjs";
 // 原样内联导致 `require is not defined`；.mjs 走 Node 原生 import，无此问题。
 // 当前已降级到 Astro 6 + Vite 7（无此缺陷），.mjs 形式继续保留，无副作用。
 
+// 构建起点：scripts/build.mjs 设进来；本地裸跑 astro build 时兜底取当下。
+const BUILD_STARTED = process.env.BUILD_STARTED ?? new Date().toISOString();
+
 export default defineConfig({
+  // 构建起点静态注入页脚（渲染期可读）
+  vite: {
+    define: {
+      "import.meta.env.BUILD_STARTED": JSON.stringify(BUILD_STARTED),
+    },
+  },
   output: "static",
   markdown: {
     // 双主题语法高亮：Astro 输出 --shiki-light/--shiki-dark 变量，

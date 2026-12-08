@@ -1,9 +1,28 @@
 ---
 import { site } from "@/site";
+import dayjs from "dayjs";
+import utc from "dayjs/plugin/utc";
+import timezone from "dayjs/plugin/timezone";
+import { SITE_TIMEZONE } from "@/lib/datetime";
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
+
+// 构建信息：起点是 vite define 注入的（scripts/build.mjs 设进环境），
+// 耗时由页脚小脚本从 dist/build-info.json 取——构建结束后才能知道，
+// 所以不进静态 HTML。本地 astro dev 不显示（dev 没有这两样）。
+const dev = import.meta.env.DEV;
+const started = import.meta.env.BUILD_STARTED as string | undefined;
+const startedMachine =
+  dev || !started ? "" : dayjs.utc(started).tz(SITE_TIMEZONE).format();
+const startedLabel =
+  dev || !started
+    ? ""
+    : dayjs.utc(started).tz(SITE_TIMEZONE).format("YYYY-MM-DD HH:mm:ss");
 
 // 页脚只有一行：居中的版权。登录时左端显示全站访问量，右端是退出。
 //
-// 版权写成「© 2026 陆上江南」——这是现在通行的写法。
+// 版权写作「© 陆上江南」——年份不再重复：行尾 Built 时间戳自带完整年份。
 // 原来那句 "Copyright © 2026 | All rights reserved." 把同一件事说了三遍：
 // Copyright 和 © 是同义的，二选一；"All rights reserved" 来自已经作废的
 // 布宜诺斯艾利斯公约，《伯尔尼公约》之下作品自完成起就自动受保护，
@@ -13,15 +32,14 @@ import { site } from "@/site";
 // 没有 Props：唯一的调用点是 Site.astro 的 <Footer />，一个参数都没传过。
 // mt-auto 把页脚推到视口底部，配合 body 的 flex min-h-svh，短页面也不会悬空。
 
-const currentYear = new Date().getFullYear();
-const copyright = `© ${currentYear} `;
+const copyright = `© `;
 ---
 
 <footer
   class="app-layout text-muted-foreground font-ui mt-auto text-[0.8125rem]"
 >
   {/* 版权居中，退出绝对定位到右端：两者在同一行，且版权不会被挤偏 */}
-  <div class="relative flex items-center justify-center pt-12 pb-8">
+  <div class="relative flex items-center justify-center pt-12 pb-3">
     {/* 全站合计镜像摆在左端，和右端的退出对称，版权仍然居中 */}
     <span
       id="total-views"
@@ -35,6 +53,19 @@ const copyright = `© ${currentYear} `;
       <a href="/feed.xml" class="text-faint hover:text-accent ms-3 text-xs">
         RSS
       </a>
+      {
+        /* 构建信息与版权同排：站点元信息，小一号弱化；
+        年份省略（© 行已有），耗时放括号里紧贴时间 */
+      }
+      <span
+        class="text-muted-foreground ms-3 text-xs tabular-nums"
+        id="build-info"
+        hidden={dev || !started}
+      >
+        Built
+        <time datetime={startedMachine}>{startedLabel}</time>
+        <span id="build-duration"></span>
+      </span>
     </span>
     {/* 退出是 POST：GET 的退出链接会被预取、被爬虫点掉 */}
     <div
@@ -54,6 +85,20 @@ const copyright = `© ${currentYear} `;
 
 <script>
   import { checkSession } from "@/components/admin/session";
+
+  // 构建耗时：build-info.json 由构建包装器在收尾时写入 dist
+  const durationEl = document.querySelector<HTMLElement>("#build-duration");
+  void (async () => {
+    if (!durationEl) return;
+    try {
+      const info = await fetch("/build-info.json").then(r =>
+        r.ok ? r.json() : null
+      );
+      if (info?.durationMs) {
+        durationEl.textContent = ` · ${Math.round(info.durationMs / 1000)}s`;
+      }
+    } catch {}
+  })();
 
   const views = document.querySelector<HTMLElement>("#total-views");
   const actions = document.querySelector<HTMLElement>("#footer-actions");
