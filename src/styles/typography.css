@@ -49,30 +49,18 @@
 
     /* ===== 语义：中西混排与强调 ===== */
 
-    :is(p, li, blockquote, td):lang(en) {
-      font-family: var(--font-latin);
-      letter-spacing: normal;
-      line-height: 1.7;
-      text-align: left;
-    }
-
+    /* 左对齐：两端对齐在中西混排行上会把拉伸分摊进字隙，
+       用户偏好自然的字间节奏；右缘参差由 42em 行宽兜住观感。 */
     :is(p, li) {
-      text-align: justify;
-    }
-
-    :is(p, li):lang(en) {
       text-align: start;
     }
 
-    /* heti：中文强调不用斜体，用 600 字重（着重号留给注释体 .heti--annotation） */
+    /* heti：中文强调不用斜体，用 600 字重。
+       :lang(zh) 命中所有继承 <html lang="zh-Hans"> 的元素；
+       站内没有 lang="en" 子树，西文强调在中文段落里同样 600。 */
     em:lang(zh) {
       font-style: normal;
       font-weight: 600;
-    }
-
-    em:lang(en) {
-      font-style: italic;
-      font-weight: 400;
     }
 
     /* ===== 标题（heti 六档，全部落在 24px 网格）=====
@@ -280,7 +268,8 @@
       margin-inline: 0;
       padding: 0;
       background: transparent;
-      font-size: inherit;
+      /* 与行内代码同号（0.875em=14px）：inherit 会让块内英文比行内大一号 */
+      font-size: 0.875em;
       flex: 1 0 100%;
     }
 
@@ -331,10 +320,6 @@
 
     :is(address, cite, dfn, dt, em) {
       font-style: normal;
-    }
-
-    :is(address, cite, dfn, dt):lang(en) {
-      font-style: italic;
     }
   }
 

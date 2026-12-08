@@ -37,6 +37,9 @@
     font-weight: 400;
     font-kerning: normal;
     text-autospace: normal;
+    /* 标点挤压交给浏览器默认档（行首行尾与相邻全角标点自动压缩），
+       显式声明是表明"这是有意的"，不是漏写。 */
+    text-spacing-trim: normal;
     line-break: strict;
     hanging-punctuation: allow-end;
   }
