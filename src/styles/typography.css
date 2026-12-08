@@ -8,132 +8,148 @@
    设计决策见 DESIGN.md「排版」与 docs/R-14。 */
 
 @layer base {
+  /* ===== 正文排版（值层对齐 heti）=====
+     2026-12：按用户决定，排版值整体采用 sofish/heti 的规格
+     （基准 16px / 行高 1.5 / 网格 24px / 半步 12px，标题六档
+     32–14px，引用块灰底，分隔线居中 30% 宽，em=600）。
+     保留本站产品层：色板 token、字体栈（Noto Sans SC 单声部）、
+     shiki 代码主题、暗色模式、图片高度封顶、accent 链接色。
+     值层依据 heti（其自身以 clreq 为基线）。 */
+
   .app-prose {
-    /* 字号行高走 theme.css 里的 --reading-*：那一份同时喂给就地编辑器。
-       垂直网格：--lead = 一行（32px），--half-lead = 半行（16px）；
-       下面所有块级 margin 只取它们的整数倍——
-       这是 heti 验证过的"占行"纪律，文字永远落在同一节奏上。
-       列表项间距（0.25em）是列表内部的例外，不占页网格。 */
-    /* 用 rem 解析（而非 em）：em 会按各元素自身字号缩放，
-       标题上就不再是 32px——网格必须绝对。 */
-    --lead: calc(var(--reading-font-size) * var(--reading-line-height));
+    /* 字号行高走 theme.css 里的 --reading-*：那一份同时喂给就地编辑器 */
+    --lead: calc(
+      var(--reading-font-size) * var(--reading-line-height)
+    ); /* 一行 24px */
     --half-lead: calc(
       var(--reading-font-size) * var(--reading-line-height) * 0.5
-    );
+    ); /* 半步 12px */
     font-size: var(--reading-font-size);
     line-height: var(--reading-line-height);
-    letter-spacing: var(--reading-letter-spacing);
+    letter-spacing: 0.02em;
     font-weight: 400;
     color: var(--color-foreground);
     min-width: 0;
     overflow-wrap: anywhere;
+    hyphens: auto;
+
+    & > :first-child,
+    section > :first-child,
+    td > :first-child {
+      margin-block-start: 0;
+    }
+
+    & > :last-child,
+    section > :last-child,
+    td > :last-child {
+      margin-block-end: 0;
+    }
 
     /* ===== 语义：中西混排与强调 ===== */
 
     :is(p, li, blockquote, td):lang(en) {
       font-family: var(--font-latin);
-      font-weight: 400;
+      letter-spacing: normal;
       line-height: 1.7;
       text-align: left;
-      letter-spacing: 0;
     }
 
-    /* 中文横排两端对齐 + 避头尾（避头尾由 body 的 line-break: strict 承担） */
     :is(p, li) {
       text-align: justify;
     }
 
     :is(p, li):lang(en) {
-      text-align: left;
+      text-align: start;
     }
 
-    /* 中文没有真正的斜体：强调用着重号（clreq 惯例），英文保留斜体 */
+    /* heti：中文强调不用斜体，用 600 字重（着重号留给注释体 .heti--annotation） */
     em:lang(zh) {
       font-style: normal;
-      text-emphasis: filled dot;
-      text-emphasis-position: under right;
+      font-weight: 600;
     }
 
     em:lang(en) {
       font-style: italic;
+      font-weight: 400;
     }
 
-    /* ===== 标题 =====
-       层级靠字重（600）与段前留白区分，字号刻意贴近正文（1–1.125em）：
-       黑体字面率高，大字号标题会结成黑块，压缩后整页以正文为主导。
-       段前留白比字号更能表达从属关系（H2 段前 ≥1 个正文行高）。
-       文章标题 H1 在 [slug] 页单独定（20px/700，与站名同档）。
-       detector 的 flat-type-hierarchy（advisory）因此常驻，
-       属于"已知并接受"：安静的优先级高于步距规则。
-       黑体标题不加字距：字面满、笔画均匀，正字距会让方块字离散出网格。 */
+    /* ===== 标题（heti 六档，全部落在 24px 网格）=====
+       h1 32/48 · h2 24/36 · h3 20/36 · h4 18/24 · h5 16/24 · h6 14/24
+       段前 1 行（24px）、段后半步（12px），h1 段后 1 行；
+       相邻标题段前收缩到半步。h1–h3 保留 heti 的 0.05em 字距。 */
+    :is(h1, h2, h3, h4, h5, h6) {
+      margin: var(--lead) 0 var(--half-lead);
+      font-weight: 600;
+      position: relative;
+    }
+
     h1 {
-      font-size: 1.25em;
-      font-weight: 700;
-      line-height: var(--lead);
-      margin: calc(var(--lead) * 1.5) 0 var(--half-lead);
+      margin-block-end: var(--lead);
+      font-size: 2em;
+      line-height: calc(var(--lead) * 2);
+      letter-spacing: 0.05em;
     }
 
     h2 {
-      font-size: 1.125em;
-      font-weight: 600;
-      line-height: var(--lead);
-      margin: calc(var(--lead) * 1.5) 0 var(--half-lead);
+      font-size: 1.5em;
+      line-height: calc(var(--lead) * 1.5);
+      letter-spacing: 0.05em;
     }
 
     h3 {
-      font-size: 1em;
-      font-weight: 600;
-      line-height: var(--lead);
-      margin: var(--lead) 0 var(--half-lead);
+      font-size: 1.25em;
+      line-height: calc(var(--lead) * 1.5);
+      letter-spacing: 0.05em;
     }
 
-    h4,
-    h5,
-    h6 {
-      font-size: 1em;
-      font-weight: 600;
+    h4 {
+      font-size: 1.125em;
       line-height: var(--lead);
-      margin: var(--half-lead) 0 var(--half-lead);
+    }
+
+    h5 {
+      font-size: 1em;
+      line-height: var(--lead);
+    }
+
+    h6 {
+      font-size: 0.875em;
+      line-height: var(--lead);
+    }
+
+    :is(h1 + h2, h2 + h3, h3 + h4, h4 + h5, h5 + h6) {
+      margin-block-start: var(--half-lead);
     }
 
     /* ===== 段落与行内 ===== */
 
-    /* 段距 1.2em：段间视觉空隙约 2.06em ≈ 2.4× 行间空隙（0.86em），
-       段落边界清晰又不隔断 */
     p {
-      /* 段间 = 半行：视觉空隙 ≈ 0.97 行 ≈ 2× 行间空隙，段落边界清晰 */
-      margin: var(--half-lead) 0;
+      margin: var(--half-lead) 0 var(--lead);
     }
 
+    b,
     strong {
-      font-weight: 700;
+      font-weight: 600;
     }
 
     a {
       color: var(--color-accent);
-      text-decoration: underline;
-      text-decoration-color: color-mix(
-        in oklab,
-        var(--color-accent) 40%,
-        transparent
-      );
-      text-decoration-thickness: 1px;
-      text-underline-offset: 3px;
+      text-decoration: none;
       overflow-wrap: anywhere;
 
       &:hover {
-        text-decoration-color: var(--color-accent);
+        padding-block-end: 1px;
+        border-block-end: 1px solid currentColor;
       }
     }
 
-    /* ===== 列表 =====
-       clreq：项间距收紧到 0.25em——每项 1–2 行的中文短列表，
-       0.5em（英文松散列表惯例）会显得项项都是独立段落；
-       行高继承正文 1.86，紧凑感靠项间距而不是行距。 */
+    /* ===== 列表（heti：间距交给行高，li 不加 margin）===== */
+
     ul,
-    ol {
-      margin: 0 0 var(--half-lead);
-      padding-inline-start: 1.625em;
+    ol,
+    dl {
+      margin: var(--half-lead) 0 var(--lead);
+      padding-inline-start: 2em;
     }
 
     ul {
@@ -146,125 +162,163 @@
     }
 
     ul ul,
+    ul ol,
+    ol ul,
+    ol ol {
+      margin-block: 0;
+    }
+
+    ul ul,
     ol ul {
       list-style-type: circle;
     }
 
-    ol ol,
-    ul ol {
-      list-style-type: lower-alpha;
-    }
-
-    li {
-      margin: 0.25em 0;
-
-      &::marker {
-        color: var(--color-muted-foreground);
-      }
+    ul ul ul,
+    ul ol ul,
+    ol ul ul,
+    ol ol ul {
+      list-style-type: square;
     }
 
     /* ===== 分隔、引用与媒体 ===== */
 
     hr {
+      width: 30%;
+      height: 1px;
+      margin: calc(var(--lead) * 2) 0 calc(var(--lead) * 2 - 1px);
+      margin-inline: auto;
       border: 0;
-      border-top: 1px solid var(--color-border);
-      margin: var(--lead) 0;
+      background: var(--color-border);
     }
 
-    /* 引用块：左边框已经表达「这是引用」，不做透明度弱化——
-       引用是读者会认真读的内容，压透明度只会让文字发灰。
-       字重 500 是 prose 时代的既有观感，显式保留。 */
+    /* 引用块：heti 用浅灰底、四周留白（非左边线）。
+       底色用前景色 5.4% 叠加——同一规则自动适配深浅主题。 */
     blockquote {
-      margin: var(--lead) 0;
-      padding-inline-start: var(--half-lead);
-      border-inline-start: 1px solid var(--color-border);
-      font-weight: 500;
-      overflow-wrap: anywhere;
+      margin: var(--half-lead) var(--lead) var(--lead);
+      padding: var(--half-lead) 1em;
+      background: color-mix(
+        in oklab,
+        var(--color-foreground) 5.4%,
+        transparent
+      );
     }
 
-    /* 高度必须封顶：手机竖构图的照片按原比例能占满整屏，
-       在时间线里内联展开时尤其糟。w-auto 让浏览器按 max-h 反推宽度，
-       宽高比不会被压扁（图片自带 width/height，由 astro:assets 注入）。 */
+    /* 高度必须封顶：手机竖构图的照片按原比例能占满整屏（本站护栏）。
+       w-auto 让浏览器按 max-h 反推宽度，宽高比不会被压扁。 */
     img {
-      margin-block: var(--lead);
       max-height: 70vh;
       width: auto;
       border: 1px solid var(--color-border);
-      border-radius: 0.375rem;
+      border-radius: 4px;
       margin-inline: auto;
+      display: block;
     }
 
     figure {
-      margin: var(--lead) 0;
+      display: block;
+      text-align: center;
+      margin: var(--half-lead) 0 var(--lead);
     }
 
     figcaption {
-      margin-top: var(--half-lead);
-      font-size: 0.857em;
-      text-align: center;
+      display: inline-block;
+      vertical-align: top;
+      font-size: 0.875em;
+      text-align: start;
       color: var(--color-muted-foreground);
     }
 
-    /* ===== 表格 =====
-       prose 时代曾压到 0.875em，中文在表格里偏小；显式定 0.95em。
-       display: block + 横向滚动：宽表格不破栏（手机上尤其常见）。 */
+    /* ===== 表格（heti：fixed 布局 + 居中 + 全边框，单元格自动换行不溢出）===== */
     table {
-      display: block;
-      max-width: 100%;
-      overflow-x: auto;
-      overscroll-behavior-x: contain;
-      font-size: 0.95em;
+      box-sizing: border-box;
+      table-layout: fixed;
+      border-collapse: collapse;
+      margin: var(--half-lead) auto var(--lead);
+      border: 1px solid var(--color-border);
       font-variant-numeric: lining-nums tabular-nums;
-      margin-block: var(--lead);
+      word-break: break-word;
 
       th,
       td {
         border: 1px solid var(--color-border);
-        padding: 0.5rem;
-      }
-
-      th {
-        padding-block: 0.375rem;
+        padding: 6px 8px;
       }
     }
 
-    /* 行内代码：只留左右内边距，上下留白会顶开行、破坏中文的行节奏；
-       左右各留 0.15em 外边距，中英混排时不至于贴着汉字 */
+    /* ===== 行内代码与代码块 ===== */
+
     code {
       font-family: var(--font-code);
       font-size: 0.875em;
-      font-weight: 500;
-      color: var(--color-foreground);
-      background: color-mix(in oklab, var(--color-muted) 75%, transparent);
-      border-radius: 0.25rem;
-      padding: 2px 6px;
-      margin-inline: 0.15em;
-      overflow-wrap: anywhere;
-
-      &::before,
-      &::after {
-        content: none;
-      }
+      margin-inline: 0.25em;
     }
 
-    /* 代码块里的 code 要把行内代码那套完全卸掉。
-       margin-inline 0 尤其不能少：上面给行内代码留了 0.15em 左右外边距，
-       而这里 flex-basis 已经是 100%，再带外边距就恒定超出容器 0.3em，
-       结果是不管代码多短，底部都挂着一条横向滚动条。 */
+    pre,
+    .astro-code {
+      font-family: var(--font-code);
+      margin: var(--half-lead) 0;
+    }
+
+    /* 代码块里的 code 卸掉行内代码的边距 */
     .astro-code code {
       margin-inline: 0;
       padding: 0;
       background: inherit;
       font-size: inherit;
-      font-weight: 400;
       flex: 1 0 100%;
     }
 
     pre {
       overscroll-behavior-x: contain;
       text-align: left;
-      letter-spacing: 0;
       text-autospace: no-autospace;
+    }
+
+    /* ===== 其他行内元素（heti 全集的常用子集）===== */
+
+    q:lang(zh) {
+      quotes: "\300C" "\300D" "\300E" "\300F";
+    }
+
+    abbr[title] {
+      padding-block-end: 1px;
+      border-block-end: 1px dotted;
+      text-decoration: none;
+      cursor: help;
+    }
+
+    small {
+      font-size: 0.875em;
+    }
+
+    sub,
+    sup {
+      position: relative;
+      margin-inline: 0.25em;
+      font-size: 0.75em;
+      font-style: normal;
+      line-height: 1;
+      vertical-align: baseline;
+    }
+
+    sub {
+      bottom: -0.25em;
+    }
+
+    sup {
+      top: -0.5em;
+    }
+
+    :is(del, ins, u, abbr[title]) {
+      margin-inline: 1px;
+    }
+
+    :is(address, cite, dfn, dt, em) {
+      font-style: normal;
+    }
+
+    :is(address, cite, dfn, dt):lang(en) {
+      font-style: italic;
     }
   }
 

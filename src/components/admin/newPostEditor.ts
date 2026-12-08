@@ -48,7 +48,7 @@ export const mountNewPostEditor = () => {
     const title = h("input", {
       placeholder: "标题",
       class:
-        "focus:border-accent/60 -mx-2 -my-1 w-[calc(100%+1rem)] rounded-md border border-transparent bg-transparent px-2 py-1 text-2xl font-bold sm:text-3xl",
+        "focus:border-accent/60 -mx-2 -my-1 w-[calc(100%+1rem)] rounded-md border border-transparent bg-transparent px-2 py-1 text-[2rem] leading-[48px] font-semibold tracking-[0.05em]",
     });
     title.addEventListener("input", () => syncSave());
 
