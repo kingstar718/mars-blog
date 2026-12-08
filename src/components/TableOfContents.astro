@@ -306,4 +306,30 @@ const show = toc.length >= 2 || isSidebar;
   // 图钉点不动、scroll-spy 不高亮，都是这一行的锅。
   // Astro 的 <script> 是 type=module，天然 defer，执行时 DOM 已经就绪。
   initTableOfContents();
+
+  /* 移动端内联目录：此前按钮上没有任何点击处理（注释误以为
+     "inline 变体靠原生锚点即可"——那只覆盖面板展开后的条目跳转，
+     展开面板本身的 hidden 切换没人做），按钮一直是死的。 */
+  function initInlineTableOfContents() {
+    const btn = document.querySelector<HTMLButtonElement>(
+      "button[data-disclosure]"
+    );
+    const panel = document.getElementById("post-toc-panel");
+    if (!btn || !panel) return;
+
+    const setOpen = (open: boolean) => {
+      panel.toggleAttribute("hidden", !open);
+      btn.setAttribute("aria-expanded", String(open));
+    };
+
+    btn.addEventListener("click", () => setOpen(panel.hasAttribute("hidden")));
+
+    // 选中即收起：面板整行展开，跳转后留着只会把目标标题顶出视口
+    panel.addEventListener("click", event => {
+      if (!(event.target as HTMLElement).closest("a")) return;
+      setOpen(false);
+    });
+  }
+
+  initInlineTableOfContents();
 </script>
