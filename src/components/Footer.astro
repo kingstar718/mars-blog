@@ -12,7 +12,7 @@ dayjs.extend(timezone);
 // 耗时由页脚小脚本从 dist/build-info.json 取——构建结束后才能知道，
 // 所以不进静态 HTML。本地 astro dev 不显示（dev 没有这两样）。
 const dev = import.meta.env.DEV;
-const started = import.meta.env.BUILD_STARTED as string | undefined;
+const started = import.meta.env.PUBLIC_BUILD_STARTED as string | undefined;
 const startedMachine =
   dev || !started ? "" : dayjs.utc(started).tz(SITE_TIMEZONE).format();
 const startedLabel =
