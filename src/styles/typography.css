@@ -32,6 +32,8 @@
     min-width: 0;
     overflow-wrap: anywhere;
     hyphens: auto;
+    /* macOS 上保持亚像素渲染（heti 同款）：黑体在深浅底上的笔画不发糊 */
+    -webkit-font-smoothing: subpixel-antialiased;
 
     & > :first-child,
     section > :first-child,
@@ -194,7 +196,17 @@
     /* 引用块：heti 用浅灰底、四周留白（非左边线）。
        底色用前景色 5.4% 叠加——同一规则自动适配深浅主题。 */
     blockquote {
-      margin: var(--half-lead) var(--lead) var(--lead);
+      /* heti 原值段前半步、段后一行——灰底块边界可见，不对称会显眼，
+         改为对称半步；水平外距 32px 是 heti 的内嵌盒宽度。
+         首尾子元素的 margin 清零：灰底是可见背景，子元素的段距
+         会留在色块内部（下 24 + 内衬 12 vs 上 12 + 12），显得下边距大。 */
+      & > :first-child {
+        margin-block-start: 0;
+      }
+
+      & > :last-child {
+        margin-block-end: 0;
+      }
       padding: var(--half-lead) 1em;
       background: color-mix(
         in oklab,
@@ -257,13 +269,17 @@
     .astro-code {
       font-family: var(--font-code);
       margin: var(--half-lead) 0;
+      /* heti pre 的内边距：代码文字不贴框 */
+      padding: var(--half-lead) 1em;
     }
 
-    /* 代码块里的 code 卸掉行内代码的边距 */
+    /* 代码块里的 code 卸掉行内代码的边距。
+       背景用 transparent 而非 inherit：容器底色是半透明叠加，
+       inherit 会再叠一层（5.4% 变 ~10.5%），出现深色内条。 */
     .astro-code code {
       margin-inline: 0;
       padding: 0;
-      background: inherit;
+      background: transparent;
       font-size: inherit;
       flex: 1 0 100%;
     }
@@ -380,7 +396,14 @@
      前景按 data-theme 选 light/dark 变量，每个 span 的颜色由自身变量决定。 */
   :root[data-theme="light"] .astro-code,
   .astro-code {
-    @apply outline-border bg-code-background flex max-w-full overflow-x-auto border;
+    /* heti 的 pre 与 blockquote 同用一层 5.4% 灰底——代码块因此清晰可见，
+       且与引用块同一视觉语言；旧 --code-background 与纸色只差 1.1:1，近乎隐形。
+       前景色叠加自动适配深浅主题。 */
+    display: flex;
+    max-width: 100%;
+    overflow-x: auto;
+    background: color-mix(in oklab, var(--color-foreground) 5.4%, transparent);
+    border-radius: 4px;
     font-family: var(--font-code);
     color: var(--shiki-light);
     /* 真需要横向滚动时才出现，且用细条：默认那条又高又粗，压在代码块下边缘很重 */
