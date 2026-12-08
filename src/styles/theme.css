@@ -44,7 +44,9 @@
   /* 页边注：正文从 18px 起步。宋体在 17px 以下笔画会糊，
      18px / 1.86 是这套纸面排版的可读基线。 */
   --reading-font-size: 1.0625rem;
-  --reading-line-height: 1.86;
+  /* 行高 1.8824：17px 下行框 = 32px 整，半行 = 16px——
+     排版层的所有块级间距取半行的整数倍（垂直网格，参照 heti/clreq 占行）。 */
+  --reading-line-height: 1.8824;
   --reading-letter-spacing: 0;
 }
 

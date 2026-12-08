@@ -9,7 +9,17 @@
 
 @layer base {
   .app-prose {
-    /* 字号行高走 theme.css 里的 --reading-*：那一份同时喂给就地编辑器 */
+    /* 字号行高走 theme.css 里的 --reading-*：那一份同时喂给就地编辑器。
+       垂直网格：--lead = 一行（32px），--half-lead = 半行（16px）；
+       下面所有块级 margin 只取它们的整数倍——
+       这是 heti 验证过的"占行"纪律，文字永远落在同一节奏上。
+       列表项间距（0.25em）是列表内部的例外，不占页网格。 */
+    /* 用 rem 解析（而非 em）：em 会按各元素自身字号缩放，
+       标题上就不再是 32px——网格必须绝对。 */
+    --lead: calc(var(--reading-font-size) * var(--reading-line-height));
+    --half-lead: calc(
+      var(--reading-font-size) * var(--reading-line-height) * 0.5
+    );
     font-size: var(--reading-font-size);
     line-height: var(--reading-line-height);
     letter-spacing: var(--reading-letter-spacing);
@@ -59,22 +69,22 @@
     h1 {
       font-size: 1.25em;
       font-weight: 700;
-      line-height: 1.375;
-      margin: 2.35em 0 0.6em;
+      line-height: var(--lead);
+      margin: calc(var(--lead) * 1.5) 0 var(--half-lead);
     }
 
     h2 {
       font-size: 1.125em;
       font-weight: 600;
-      line-height: 1.375;
-      margin: 2.35em 0 0.6em;
+      line-height: var(--lead);
+      margin: calc(var(--lead) * 1.5) 0 var(--half-lead);
     }
 
     h3 {
       font-size: 1em;
       font-weight: 600;
-      line-height: 1.375;
-      margin: 1.65em 0 0.45em;
+      line-height: var(--lead);
+      margin: var(--lead) 0 var(--half-lead);
     }
 
     h4,
@@ -82,8 +92,8 @@
     h6 {
       font-size: 1em;
       font-weight: 600;
-      line-height: 1.375;
-      margin: 1.2em 0 0.45em;
+      line-height: var(--lead);
+      margin: var(--half-lead) 0 var(--half-lead);
     }
 
     /* ===== 段落与行内 ===== */
@@ -91,7 +101,8 @@
     /* 段距 1.2em：段间视觉空隙约 2.06em ≈ 2.4× 行间空隙（0.86em），
        段落边界清晰又不隔断 */
     p {
-      margin: 1.2em 0;
+      /* 段间 = 半行：视觉空隙 ≈ 0.97 行 ≈ 2× 行间空隙，段落边界清晰 */
+      margin: var(--half-lead) 0;
     }
 
     strong {
@@ -121,7 +132,7 @@
        行高继承正文 1.86，紧凑感靠项间距而不是行距。 */
     ul,
     ol {
-      margin: 0 0 1.25em;
+      margin: 0 0 var(--half-lead);
       padding-inline-start: 1.625em;
     }
 
@@ -157,15 +168,15 @@
     hr {
       border: 0;
       border-top: 1px solid var(--color-border);
-      margin: 2.5em 0;
+      margin: var(--lead) 0;
     }
 
     /* 引用块：左边框已经表达「这是引用」，不做透明度弱化——
        引用是读者会认真读的内容，压透明度只会让文字发灰。
        字重 500 是 prose 时代的既有观感，显式保留。 */
     blockquote {
-      margin: 1.6em 0;
-      padding-inline-start: 1em;
+      margin: var(--lead) 0;
+      padding-inline-start: var(--half-lead);
       border-inline-start: 1px solid var(--color-border);
       font-weight: 500;
       overflow-wrap: anywhere;
@@ -175,7 +186,7 @@
        在时间线里内联展开时尤其糟。w-auto 让浏览器按 max-h 反推宽度，
        宽高比不会被压扁（图片自带 width/height，由 astro:assets 注入）。 */
     img {
-      margin-block: 2em;
+      margin-block: var(--lead);
       max-height: 70vh;
       width: auto;
       border: 1px solid var(--color-border);
@@ -184,11 +195,11 @@
     }
 
     figure {
-      margin: 2em 0;
+      margin: var(--lead) 0;
     }
 
     figcaption {
-      margin-top: 0.857em;
+      margin-top: var(--half-lead);
       font-size: 0.857em;
       text-align: center;
       color: var(--color-muted-foreground);
@@ -204,7 +215,7 @@
       overscroll-behavior-x: contain;
       font-size: 0.95em;
       font-variant-numeric: lining-nums tabular-nums;
-      margin-block: 2em;
+      margin-block: var(--lead);
 
       th,
       td {
