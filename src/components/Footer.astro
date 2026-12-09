@@ -38,12 +38,13 @@ const copyright = `© `;
 <footer
   class="app-layout text-muted-foreground font-ui mt-auto text-[0.8125rem]"
 >
-  {/* 版权居中，退出绝对定位到右端：两者在同一行，且版权不会被挤偏 */}
-  <div class="relative flex items-center justify-center pt-12 pb-3">
-    {/* 全站合计镜像摆在左端，和右端的退出对称，版权仍然居中 */}
-    <span
-      id="total-views"
-      class="text-faint absolute start-0 hidden text-xs tabular-nums"></span>
+  {
+    /* 移动端竖排两行：版权行 + 元信息行（访问量、退出）；
+      窄屏上三者的绝对定位会互相压字（版权行 321px + 两端各占位）。
+      桌面端退回原布局：relative 容器 + start-0/end-0，版权仍居中。
+      `sm:contents` 让元信息行在宽屏上化为透明容器，子元素各归其位。 */
+  }
+  <div class="relative flex flex-col items-center gap-2 pt-12 pb-3 sm:block">
     <span class="whitespace-nowrap">
       {copyright}
       <a href={`mailto:${site.email}`} class="hover:text-accent">
@@ -51,11 +52,11 @@ const copyright = `© `;
       </a>
       <span class="text-faint mx-1" aria-hidden="true">·</span>
       {/* 订阅源：站上唯一的读者出口，放在站名旁边不抢版面 */}
-      <a href="/feed.xml" class="text-faint hover:text-accent text-xs"> RSS </a>
+      <a href="/feed.xml" class="text-faint hover:text-accent text-xs">RSS</a>
       <span class="text-faint mx-1" aria-hidden="true">·</span>
       {
-        /* 构建信息与版权同排：站点元信息，小一号弱化；
-        年份省略（© 行已有），耗时放括号里紧贴时间 */
+        /* 构建信息与版权同排：站点元信息，比版权再弱一档；
+          Built 后带完整年份，行首版权因此不再重复年份 */
       }
       <span
         class="text-muted-foreground text-xs tabular-nums"
@@ -67,18 +68,26 @@ const copyright = `© `;
         <span id="build-duration"></span>
       </span>
     </span>
-    {/* 退出是 POST：GET 的退出链接会被预取、被爬虫点掉 */}
-    <div
-      class="absolute end-0 flex hidden items-center gap-3"
-      id="footer-actions"
-    >
-      <button
-        type="button"
-        id="logout"
-        class="text-faint hover:text-accent text-xs"
+
+    <div class="flex items-center justify-center gap-4 sm:contents">
+      {/* 全站合计镜像：登录后出现，桌面摆在左端与右端的退出对称 */}
+      <span
+        id="total-views"
+        class="text-faint hidden text-xs tabular-nums sm:absolute sm:start-0"
+      ></span>
+      {/* 退出是 POST：GET 的退出链接会被预取、被爬虫点掉 */}
+      <div
+        class="hidden items-center gap-3 sm:absolute sm:end-0 sm:flex"
+        id="footer-actions"
       >
-        退出
-      </button>
+        <button
+          type="button"
+          id="logout"
+          class="text-faint hover:text-accent text-xs"
+        >
+          退出
+        </button>
+      </div>
     </div>
   </div>
 </footer>
