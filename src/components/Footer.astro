@@ -49,16 +49,16 @@ const copyright = `© `;
       <a href={`mailto:${site.email}`} class="hover:text-accent">
         {site.title}
       </a>
+      <span class="text-faint mx-1" aria-hidden="true">·</span>
       {/* 订阅源：站上唯一的读者出口，放在站名旁边不抢版面 */}
-      <a href="/feed.xml" class="text-faint hover:text-accent ms-3 text-xs">
-        RSS
-      </a>
+      <a href="/feed.xml" class="text-faint hover:text-accent text-xs"> RSS </a>
+      <span class="text-faint mx-1" aria-hidden="true">·</span>
       {
         /* 构建信息与版权同排：站点元信息，小一号弱化；
         年份省略（© 行已有），耗时放括号里紧贴时间 */
       }
       <span
-        class="text-muted-foreground ms-3 text-xs tabular-nums"
+        class="text-muted-foreground text-xs tabular-nums"
         id="build-info"
         hidden={dev || !started}
       >
