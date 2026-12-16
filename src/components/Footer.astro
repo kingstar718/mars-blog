@@ -19,6 +19,7 @@ const startedLabel =
   dev || !started
     ? ""
     : dayjs.utc(started).tz(SITE_TIMEZONE).format("YYYY-MM-DD HH:mm:ss");
+const showBuildInfo = !dev && Boolean(started);
 
 // 页脚只有一行：居中的版权。登录时左端显示全站访问量，右端是退出。
 //
@@ -44,7 +45,9 @@ const copyright = `© `;
       桌面端退回原布局：relative 容器 + start-0/end-0，版权仍居中。
       `sm:contents` 让元信息行在宽屏上化为透明容器，子元素各归其位。 */
   }
-  <div class="relative flex flex-col items-center gap-2 pt-12 pb-3 sm:block">
+  <div
+    class="relative flex flex-col items-center justify-center gap-2 pt-12 pb-3 sm:flex-row"
+  >
     <span class="whitespace-nowrap">
       {copyright}
       <a href={`mailto:${site.email}`} class="hover:text-accent">
@@ -53,20 +56,27 @@ const copyright = `© `;
       <span class="text-faint mx-1" aria-hidden="true">·</span>
       {/* 订阅源：站上唯一的读者出口，放在站名旁边不抢版面 */}
       <a href="/feed.xml" class="text-faint hover:text-accent text-xs">RSS</a>
-      <span class="text-faint mx-1" aria-hidden="true">·</span>
       {
         /* 构建信息与版权同排：站点元信息，比版权再弱一档；
           Built 后带完整年份，行首版权因此不再重复年份 */
       }
-      <span
-        class="text-muted-foreground text-xs tabular-nums"
-        id="build-info"
-        hidden={dev || !started}
-      >
-        Built
-        <time datetime={startedMachine}>{startedLabel}</time>
-        <span id="build-duration"></span>
-      </span>
+      {
+        showBuildInfo && (
+          <>
+            <span class="text-faint mx-1" aria-hidden="true">
+              ·
+            </span>
+            <span
+              class="text-muted-foreground text-xs tabular-nums"
+              id="build-info"
+            >
+              Built
+              <time datetime={startedMachine}>{startedLabel}</time>
+              <span id="build-duration" />
+            </span>
+          </>
+        )
+      }
     </span>
 
     <div class="flex items-center justify-center gap-4 sm:contents">
@@ -77,7 +87,7 @@ const copyright = `© `;
       ></span>
       {/* 退出是 POST：GET 的退出链接会被预取、被爬虫点掉 */}
       <div
-        class="hidden items-center gap-3 sm:absolute sm:end-0 sm:flex"
+        class="hidden items-center gap-3 sm:absolute sm:end-0"
         id="footer-actions"
       >
         <button
@@ -124,6 +134,7 @@ const copyright = `© `;
       }
     } catch {}
     actions.classList.remove("hidden");
+    actions.classList.add("flex");
     logout.addEventListener("click", async () => {
       await fetch("/api/auth/logout", { method: "POST" });
       location.reload();

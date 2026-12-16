@@ -167,5 +167,24 @@ const pageTitle = title === site.title ? title : `${title} · ${site.title}`;
         });
       })();
     </script>
+
+    <script>
+      // 只给真正横向溢出的代码块加 Tab 停靠点：短代码块不制造无意义的焦点。
+      const codeBlocks = Array.from(
+        document.querySelectorAll<HTMLElement>(".app-prose .astro-code")
+      );
+      if (codeBlocks.length > 0) {
+        const syncCodeScroll = () => {
+          for (const block of codeBlocks) {
+            if (block.scrollWidth > block.clientWidth + 1) block.tabIndex = 0;
+            else block.removeAttribute("tabindex");
+          }
+        };
+        const observer = new ResizeObserver(syncCodeScroll);
+        for (const block of codeBlocks) observer.observe(block);
+        void document.fonts?.ready.then(syncCodeScroll);
+        syncCodeScroll();
+      }
+    </script>
   </body>
 </html>

@@ -2,6 +2,7 @@ import { defineConfig, envField } from "astro/config";
 import { unified } from "@astrojs/markdown-remark";
 import tailwindcss from "@tailwindcss/vite";
 import rehypeMedia from "./scripts/rehype-media.mjs";
+import rehypeTableScroll from "./scripts/rehype-table-scroll.mjs";
 import rehypeTypography from "./scripts/rehype-typography.mjs";
 import remarkNoteBreaks from "./scripts/remark-note-breaks.mjs";
 import { inkDark, inkLight } from "./scripts/shiki-ink-theme.mjs";
@@ -59,7 +60,7 @@ export default defineConfig({
   output: "static",
   markdown: {
     // 双主题语法高亮：Astro 输出 --shiki-light/--shiki-dark 变量，
-    // typography.css 的 .astro-code 再按 data-theme 选边；背景统一走 --code-background。
+    // typography.css 的 .astro-code 再按 data-theme 选边；背景按 heti 用前景色 5.4% 叠加。
     shikiConfig: {
       // 「墨」主题：自建，不跟现成主题。现成浅色主题都按纯白底设计，
       // 落到本站的暖纸灰代码底色上普遍跌破 4.5:1。实测数据与改色约束见
@@ -75,7 +76,7 @@ export default defineConfig({
     // 短引用图片重写为响应式 <img>，见 scripts/rehype-media.mjs
     processor: unified({
       remarkPlugins: [remarkNoteBreaks],
-      rehypePlugins: [rehypeMedia, rehypeTypography],
+      rehypePlugins: [rehypeMedia, rehypeTypography, rehypeTableScroll],
     }),
   },
   vite: {

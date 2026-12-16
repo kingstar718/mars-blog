@@ -203,11 +203,13 @@
       );
     }
 
-    /* 高度必须封顶：手机竖构图的照片按原比例能占满整屏（本站护栏）。
-       w-auto 让浏览器按 max-h 反推宽度，宽高比不会被压扁。 */
+    /* 宽图不越过阅读列，高图仍由 max-h 封顶；宽高都收在双上限内，
+       浏览器按原比例缩放，既不裁切也不压扁。 */
     img {
+      max-width: 100%;
       max-height: 70vh;
       width: auto;
+      height: auto;
       border: 1px solid var(--color-border);
       border-radius: 4px;
       margin-inline: auto;
@@ -228,15 +230,37 @@
       color: var(--color-muted-foreground);
     }
 
-    /* ===== 表格（heti：fixed 布局 + 居中 + 全边框，单元格自动换行不溢出）===== */
+    /* ===== 表格（heti：fixed 布局 + 全边框；窄屏由外层自行横滑）===== */
+    .table-scroll {
+      max-width: 100%;
+      margin: var(--half-lead) 0 var(--lead);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: thin;
+      scrollbar-color: var(--faint) transparent;
+      outline: none;
+
+      /* 复用表格自身的发丝线做焦点反馈，不额外画框 */
+      &:focus-visible {
+        scrollbar-color: var(--accent) transparent;
+
+        table {
+          border-color: var(--accent);
+        }
+      }
+    }
+
     table {
       box-sizing: border-box;
+      width: 100%;
+      min-width: 32rem;
       table-layout: fixed;
       border-collapse: collapse;
-      margin: var(--half-lead) auto var(--lead);
+      margin: 0;
       border: 1px solid var(--color-border);
       font-variant-numeric: lining-nums tabular-nums;
-      word-break: break-word;
+      word-break: normal;
+      overflow-wrap: anywhere;
 
       th,
       td {
@@ -377,7 +401,7 @@
   /* ===== 代码块与语法高亮 ===== */
   /* Astro 6 的 shiki 双主题输出类名是 astro-code，颜色经 defaultColor:false
      全部落到 --shiki-light/--shiki-dark 变量（见 astro.config.mjs）。
-     底色统一走 --code-background，不用 shiki 主题的纯白/纯黑；
+     底色按 heti 与引用块统一用前景色 5.4% 叠加，不用 shiki 主题的纯白/纯黑；
      前景按 data-theme 选 light/dark 变量，每个 span 的颜色由自身变量决定。 */
   :root[data-theme="light"] .astro-code,
   .astro-code {
@@ -393,7 +417,16 @@
     color: var(--shiki-light);
     /* 真需要横向滚动时才出现，且用细条：默认那条又高又粗，压在代码块下边缘很重 */
     scrollbar-width: thin;
-    scrollbar-color: var(--border) transparent;
+    scrollbar-color: var(--faint) transparent;
+
+    &:focus {
+      outline: none;
+    }
+
+    &:focus-visible {
+      background: color-mix(in oklab, var(--color-foreground) 8%, transparent);
+      scrollbar-color: var(--accent) transparent;
+    }
   }
 
   :root[data-theme="light"] .astro-code span,

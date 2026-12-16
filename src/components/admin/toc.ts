@@ -32,7 +32,7 @@ const sidebarItem = (item: OutlineItem, onPick: () => void) => {
     {
       href: "#",
       class:
-        "hover:text-accent flex items-center gap-2 py-0.5 text-sm leading-4 no-underline",
+        "hover:text-accent focus-visible:underline flex items-center gap-2 py-0.5 text-sm leading-4 no-underline",
     },
     h("span", { class: "flex w-4 shrink-0 items-center" }, dash),
     h("span", { class: "toc-label" }, item.text)
@@ -47,7 +47,11 @@ const sidebarItem = (item: OutlineItem, onPick: () => void) => {
 const inlineItem = (item: OutlineItem, onPick: () => void) => {
   const link = h(
     "a",
-    { href: "#", class: "hover:text-accent block py-1 no-underline" },
+    {
+      href: "#",
+      class:
+        "hover:text-accent focus-visible:underline block py-1 no-underline",
+    },
     item.text
   );
   link.addEventListener("click", event => {

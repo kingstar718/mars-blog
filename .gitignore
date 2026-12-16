@@ -12,3 +12,5 @@ src/content/media-manifest.json
 .DS_Store
 *.log
 .impeccable/
+playwright-report/
+test-results/
