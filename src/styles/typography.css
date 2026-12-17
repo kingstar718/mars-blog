@@ -25,12 +25,12 @@
       var(--reading-font-size) * var(--reading-line-height) * 0.5
     ); /* 半步 12px */
     font-size: var(--reading-font-size);
+    font-weight: var(--reading-font-weight);
     line-height: var(--reading-line-height);
-    letter-spacing: 0.02em;
-    font-weight: 400;
+    letter-spacing: var(--reading-letter-spacing);
     color: var(--color-foreground);
     min-width: 0;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     hyphens: auto;
     /* macOS 上保持亚像素渲染（heti 同款）：黑体在深浅底上的笔画不发糊 */
     -webkit-font-smoothing: subpixel-antialiased;
@@ -55,11 +55,7 @@
       text-align: start;
     }
 
-    /* heti：中文强调不用斜体，用 600 字重。
-       :lang(zh) 命中所有继承 <html lang="zh-Hans"> 的元素；
-       站内没有 lang="en" 子树，西文强调在中文段落里同样 600。 */
-    em:lang(zh) {
-      font-style: normal;
+    em {
       font-weight: 600;
     }
 
@@ -77,19 +73,24 @@
       margin-block-end: var(--lead);
       font-size: 2em;
       line-height: calc(var(--lead) * 2);
-      letter-spacing: 0.05em;
     }
 
     h2 {
       font-size: 1.5em;
       line-height: calc(var(--lead) * 1.5);
-      letter-spacing: 0.05em;
     }
 
     h3 {
       font-size: 1.25em;
       line-height: calc(var(--lead) * 1.5);
+    }
+
+    :is(h1, h2, h3) {
       letter-spacing: 0.05em;
+    }
+
+    :is(h1, h2, h3):lang(en) {
+      letter-spacing: 0;
     }
 
     h4 {
@@ -125,7 +126,7 @@
     a {
       color: var(--color-accent);
       text-decoration: none;
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
 
       &:hover {
         padding-block-end: 1px;
@@ -139,6 +140,10 @@
     ol,
     dl {
       margin: var(--half-lead) 0 var(--lead);
+    }
+
+    ul,
+    ol {
       padding-inline-start: 2em;
     }
 
@@ -182,12 +187,10 @@
     }
 
     /* 引用块：heti 用浅灰底、四周留白（非左边线）。
-       底色用前景色 5.4% 叠加——同一规则自动适配深浅主题。 */
+       段前 12px / 段后 24px 与相邻段落折叠后上下一致；水平外距 32px
+       等于 heti 的内嵌盒宽度。底色用前景色 5.4% 叠加。 */
     blockquote {
-      /* heti 原值段前半步、段后一行——灰底块边界可见，不对称会显眼，
-         改为对称半步；水平外距 32px 是 heti 的内嵌盒宽度。
-         首尾子元素的 margin 清零：灰底是可见背景，子元素的段距
-         会留在色块内部（下 24 + 内衬 12 vs 上 12 + 12），显得下边距大。 */
+      margin: var(--half-lead) 2em var(--lead);
       & > :first-child {
         margin-block-start: 0;
       }
@@ -277,6 +280,14 @@
       margin-inline: 0.25em;
     }
 
+    a,
+    abbr,
+    code,
+    pre,
+    :lang(en) {
+      letter-spacing: normal;
+    }
+
     pre,
     .astro-code {
       font-family: var(--font-code);
@@ -342,8 +353,12 @@
       margin-inline: 1px;
     }
 
-    :is(address, cite, dfn, dt, em) {
+    :is(address, cite, dfn, dt, em):lang(zh) {
       font-style: normal;
+    }
+
+    :is(address, cite, dfn, dt, em):lang(en) {
+      font-style: italic;
     }
   }
 

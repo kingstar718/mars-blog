@@ -16,7 +16,7 @@ const { slug } = Astro.props;
   {/* 与 v2 一致：表单吃满正文栏宽度，不单独收窄 */}
   <form id="comment-form">
     <label for="comment-body" class="sr-only">评论内容</label>
-    <div class="field-frame -mx-2 rounded-md border px-2 py-1">
+    <div class="field-frame rounded-md border px-2 py-1">
       <textarea
         id="comment-body"
         name="body"
@@ -55,7 +55,7 @@ const { slug } = Astro.props;
       />
       <button
         type="submit"
-        class="focus-visible:decoration-accent hover:text-accent text-accent font-medium decoration-1 underline-offset-[3px] hover:underline focus-visible:underline"
+        class="focus-visible:decoration-accent hover:text-accent text-accent relative font-medium decoration-1 underline-offset-[3px] after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] hover:underline focus-visible:underline"
         >提交</button
       >
       <span id="comment-hint" class="text-faint font-ui text-[0.75rem]"></span>

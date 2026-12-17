@@ -42,10 +42,11 @@
 :root {
   --layout-max-width: 44rem; /* 内容 672px = 42em（16px），即 heti 的栏宽 */
   --reading-font-size: 1rem;
+  --reading-font-weight: 400;
   /* 行高 1.5：16px 基准下行框 = 24px 整，半步 = 12px——
      排版层所有块级间距取半步的整数倍（垂直网格，值层对齐 heti）。 */
   --reading-line-height: 1.5;
-  --reading-letter-spacing: 0;
+  --reading-letter-spacing: 0.02em;
 }
 
 /* 短文在列表里是索引不是长文：字号要跟旁边文章的简介对齐，
@@ -56,7 +57,10 @@
   /* 也直接生效：评论正文、评论输入框这类地方没有 .app-prose，
      但同样要落在这一档上 */
   font-size: var(--reading-font-size);
+  font-weight: var(--reading-font-weight);
   line-height: var(--reading-line-height);
+  letter-spacing: var(--reading-letter-spacing);
+  overflow-wrap: break-word;
 }
 
 /* 页面主色板：中性纸 + 单一靛蓝。

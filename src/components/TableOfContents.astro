@@ -47,7 +47,7 @@ const show = toc.length >= 2 || isSidebar;
           aria-pressed="false"
           aria-label="固定目录"
           title="固定目录"
-          class="toc-pin hover:text-accent mb-1 block"
+          class="toc-pin hover:text-accent -ms-1 -mt-1 flex size-6 items-center justify-center"
         >
           <svg
             class="size-4"
@@ -75,7 +75,7 @@ const show = toc.length >= 2 || isSidebar;
                   href={`#${h.slug}`}
                   lang={headingLanguage(h.text)}
                   data-toc-link={h.slug}
-                  class="hover:text-accent flex items-center gap-2 py-0.5 text-sm leading-4 no-underline focus-visible:underline"
+                  class="hover:text-accent flex items-center gap-2 py-1 text-sm leading-4 no-underline focus-visible:underline"
                 >
                   {/* 横线占位宽度固定，长短只体现在线本身，标题才能左对齐 */}
                   <span class="flex w-4 shrink-0 items-center">
@@ -99,7 +99,7 @@ const show = toc.length >= 2 || isSidebar;
       <div class="font-app contents font-medium xl:hidden">
         <button
           type="button"
-          class="text-muted-foreground hover:text-accent font-ui group flex cursor-pointer items-center gap-1.5 text-[0.8125rem] font-medium"
+          class="text-muted-foreground hover:text-accent font-ui group relative flex cursor-pointer items-center gap-1.5 text-[0.8125rem] font-medium after:absolute after:inset-x-0 after:-inset-y-1 after:content-['']"
           data-disclosure
           aria-expanded="false"
           aria-controls="post-toc-panel"
